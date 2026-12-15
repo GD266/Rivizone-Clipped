@@ -21,7 +21,7 @@ import re
 import subprocess
 from pathlib import Path
 
-from . import config
+from . import config, jobs
 
 _FFMPEG = "ffmpeg"
 
@@ -34,16 +34,19 @@ def motion_map(path: str | Path, bucket: float = 2.0) -> list[tuple[float, float
 
     Motion is the mean luma difference between consecutive frames: near zero for a
     frozen screen, high for anything actually moving."""
+    jobs.acquire_ffmpeg_slot()
     try:
         proc = subprocess.run(
-            [_FFMPEG, "-hide_banner", "-loglevel", "error",
+            ["ffmpeg", "-hide_banner", "-loglevel", "error",
              "-i", str(path),
              "-vf", "tblend=all_mode=difference,signalstats,metadata=print:file=-",
              "-an", "-f", "null", "-"],
             capture_output=True, text=True, timeout=900,
         )
     except Exception:  # noqa: BLE001 - a missing ffmpeg must not stop a job
+        jobs.release_ffmpeg_slot()
         return []
+    jobs.release_ffmpeg_slot()
     times: list[float] = []
     vals: list[float] = []
     at = 0.0

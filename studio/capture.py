@@ -68,10 +68,17 @@ class Local:
     """ffmpeg as a child of the app (no recorder service)."""
 
     def __init__(self, cmd, cwd: Path):
-        from . import adskip, media
+        from . import adskip, media, jobs
         cmd = adskip.prepare(cmd)                 # Twitch read through the ad-skipping relay (studio/adskip.py)
-        with open(Path(cwd).parent / "ffmpeg.log", "ab") as errlog:
-            self.proc = subprocess.Popen(cmd, cwd=cwd, stdout=subprocess.DEVNULL, stderr=errlog, creationflags=media.NO_WINDOW)
+        # Acquire a global ffmpeg concurrency slot before starting ffmpeg so a
+        # live recording ffmpeg does not add to CPU saturation on low-core machines.
+        jobs.acquire_ffmpeg_slot()
+        try:
+            with open(Path(cwd).parent / "ffmpeg.log", "ab") as errlog:
+                self.proc = subprocess.Popen(cmd, cwd=cwd, stdout=subprocess.DEVNULL, stderr=errlog, creationflags=media.NO_WINDOW)
+        except Exception:
+            jobs.release_ffmpeg_slot()
+            raise
 
     def alive(self) -> bool:
         return self.proc.poll() is None
@@ -93,6 +100,10 @@ class Local:
                 self.proc.wait(timeout=5)
             except subprocess.TimeoutExpired:
                 pass
+        finally:
+            # Always release the ffmpeg slot, even if the process was killed.
+            from . import jobs
+            jobs.release_ffmpeg_slot()
 
 
 class Remote:

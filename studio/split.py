@@ -12,7 +12,7 @@ A plan is {"fps", "frames", "w", "h", "segments": [{"a", "b", "mode": "split"|"f
 numbers a..b (b not included) at the clips' frame rate, and for each person the part of the source frame shown."""
 import subprocess
 
-from . import config
+from . import config, jobs
 from .facecam import YUNET
 
 W, H = 1080, 1920
@@ -42,7 +42,12 @@ def _read(src, start, dur, prefilter, aw, ah, fps, nice):
            # number here has to be the same frame number there
            "-vf", f"{prefilter}setpts=PTS-STARTPTS,fps={fps},scale={aw}:{ah}:flags=fast_bilinear",
            "-f", "rawvideo", "-pix_fmt", "bgr24", "pipe:1"]
-    p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, creationflags=NO_WINDOW)
+    jobs.acquire_ffmpeg_slot()
+    try:
+        p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, creationflags=NO_WINDOW)
+    except Exception:
+        jobs.release_ffmpeg_slot()
+        raise
     size = aw * ah * 3
     try:
         while True:
@@ -55,6 +60,7 @@ def _read(src, start, dur, prefilter, aw, ah, fps, nice):
         if p.poll() is None:
             p.kill()
         p.wait()
+        jobs.release_ffmpeg_slot()
 
 
 def _finder(aw, ah):

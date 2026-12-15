@@ -108,6 +108,113 @@ _by_user: dict = {}                       # user -> {job id: job}: listing one p
 _lock = threading.RLock()
 on_clip_ready: list = []   # callbacks (job, clip), run once when a clip first finishes
 
+# Coordination between housekeeping and heavy work admission.
+# Housekeeping holds "permission" while cleaning up; job admission and live
+# session startup wait here until housekeeping releases it. A single condition
+# variable keeps this lightweight and avoids a new scheduling architecture.
+_housekeeping_cv = threading.Condition()
+_housekeeping_active = False
+
+# Global ffmpeg concurrency control. Limits simultaneous ffmpeg encodes across
+# video rendering, live recording, and housekeeping so a low-core machine (e.g.
+# 2-core i3) does not thrash with multiple concurrent encodes. Created lazily on
+# first use. Configured with PEAKCUT_FFMPEG_WORKERS; defaults to max(1, cpu//4)
+# which is 1 on a 2-core/4-thread machine and 2 on a 4-core machine.
+#
+# BoundedSemaphore is used (not Semaphore) so an over-release raises ValueError
+# instead of silently creating phantom permits.
+_ffmpeg_slots: threading.BoundedSemaphore | None = None
+
+
+def _ffmpeg_semaphore() -> threading.BoundedSemaphore:
+    """The ffmpeg concurrency semaphore, created lazily on first use."""
+    global _ffmpeg_slots
+    if _ffmpeg_slots is None:
+        default = max(1, (os.cpu_count() or 4) // 4)
+        _ffmpeg_slots = threading.BoundedSemaphore(
+            int(os.environ.get("PEAKCUT_FFMPEG_WORKERS", str(default))))
+    return _ffmpeg_slots
+
+
+def acquire_ffmpeg_slot() -> None:
+    """Acquire one ffmpeg encode slot. Blocks until capacity is available."""
+    _ffmpeg_semaphore().acquire()
+
+
+def release_ffmpeg_slot() -> None:
+    """Release one ffmpeg encode slot.
+
+    Safe to call even if the slot was never acquired: BoundedSemaphore prevents
+    phantom permits from a double-release, and the ValueError is swallowed here
+    so callers do not need to track whether they acquired.
+    """
+    try:
+        _ffmpeg_semaphore().release()
+    except ValueError:
+        pass  # release() would exceed the initial value: no phantom permit created
+
+
+class FFmpegSlot:
+    """Context manager that holds one ffmpeg concurrency permit for the
+    duration of a with-block. Guarantees exactly-one release on success,
+    failure, timeout, and exception."""
+
+    def __enter__(self):
+        acquire_ffmpeg_slot()
+        return self
+
+    def __exit__(self, exc_type, exc, tb):
+        release_ffmpeg_slot()
+        return False  # do not suppress exceptions
+
+
+# ---------------------------------------------------------------- live session admission
+# Atomic reservation of live-session slots so concurrent start_session() calls
+# cannot exceed MAX_LIVE_TOTAL or MAX_LIVE_PER_USER (TOCTOU fix).
+_live_slots: threading.BoundedSemaphore | None = None
+_live_user_counts: dict = {}          # uid -> number of active live sessions
+_live_admission_lock = threading.Lock()
+
+
+def _live_semaphore() -> threading.BoundedSemaphore:
+    """The live-session slot semaphore, created lazily on first use."""
+    global _live_slots
+    if _live_slots is None:
+        _live_slots = threading.BoundedSemaphore(
+            int(os.environ.get("PEAKCUT_MAX_LIVE_TOTAL", str(config.MAX_LIVE_TOTAL))))
+    return _live_slots
+
+
+def reserve_live_slot(uid: str) -> bool:
+    """Atomically reserve one live-session slot for user `uid`.
+
+    Returns True when a slot was reserved (global and per-user limits both
+    satisfied). Returns False when either limit is already reached.
+    The reservation must be released with release_live_slot(uid).
+    """
+    max_per_user = config.MAX_LIVE_PER_USER
+    with _live_admission_lock:
+        user_count = _live_user_counts.get(uid, 0)
+        if user_count >= max_per_user:
+            return False
+        if not _live_semaphore().acquire(blocking=False):
+            return False
+        _live_user_counts[uid] = user_count + 1
+        return True
+
+
+def release_live_slot(uid: str) -> None:
+    """Release one live-session slot for user `uid`. Safe to call twice."""
+    with _live_admission_lock:
+        try:
+            _live_semaphore().release()
+        except ValueError:
+            pass  # already released or never acquired
+        count = _live_user_counts.get(uid, 0)
+        if count > 0:
+            _live_user_counts[uid] = count - 1
+
+
 DEFAULTS = {"max_clips": 6, "min_len": 15, "max_len": 60, "style": "bounce", "layout": "blur", "quality": 720,
             "range_start": None, "range_end": None, "captions": True, "hook_text": "", "description_text": "",
             "lang": "en",        # lang: the language spoken
@@ -425,6 +532,11 @@ def submit_live(fn):
 def _live_worker():
     while True:
         fn = _live_q.get()
+        # Wait for housekeeping to release permission before starting heavy
+        # live-render work, so cleanup never competes with an active render.
+        with _housekeeping_cv:
+            while _housekeeping_active:
+                _housekeeping_cv.wait()
         try:
             fn()
         except Exception:  # noqa: BLE001
@@ -947,6 +1059,30 @@ def tidies_sources() -> bool:
     return bool(getattr(config, "TIDY", False))
 
 
+def heavy_work_active() -> bool:
+    """True if any heavy processing is active: jobs running, clips rendering, or live sessions.
+
+    Used by the housekeeping loop so source cleanup / slimming never competes with
+    active transcription, rendering, or live reading. Checked without blocking and
+    without introducing a new scheduling architecture.
+    """
+    with _q.cv:
+        if _q.running > 0:
+            return True
+    with _lock:
+        for j in list(_jobs.values()):
+            for c in j.get("clips", []):
+                if c.get("status") == "rendering":
+                    return True
+    try:
+        from . import live
+        if live.active():
+            return True
+    except Exception:  # noqa: BLE001 - live import is best-effort here
+        pass
+    return False
+
+
 def slim(job, audio=None) -> int:
     """Delete a finished video's source, keeping what each clip needs: its own stretch of the video with a few
     seconds either side, so it can still be re-trimmed and re-made. Returns the bytes freed.
@@ -1091,7 +1227,21 @@ def _housekeeping_loop():
     time.sleep(120)                      # after start-up has picked up interrupted work
     while True:
         try:
-            got = housekeep()
+            if load.busy():              # CPU/RAM protection: never clean up while the machine is loaded
+                time.sleep(60)
+                continue
+            # Atomically acquire housekeeping permission: verify no heavy work
+            # is active and mark ourselves active so new job/live admission waits.
+            with _housekeeping_cv:
+                while heavy_work_active() or _housekeeping_active:
+                    _housekeeping_cv.wait()
+                _housekeeping_active = True
+            try:
+                got = housekeep()
+            finally:
+                with _housekeeping_cv:
+                    _housekeeping_active = False
+                    _housekeeping_cv.notify_all()
             if got["bytes"]:
                 print(f"[PeakCut] housekeeping freed {got['bytes'] / 1e9:.1f} GB: {got['videos']} finished videos, "
                       f"{got['recordings']} old recordings", flush=True)
@@ -1356,8 +1506,11 @@ def _run_job(job):
             render_one(job, clip, words_now)
 
     cpus = os.cpu_count() or 4
-    # clips are made side by side: most of a clip's time is waiting (its piece downloading, the AI listening), not CPU.
-    renders = ThreadPoolExecutor(max(2, min(6, cpus // 3)))
+    # One clip render at a time per job. With JOB_WORKERS jobs running, this caps
+    # aggregate FFmpeg encodes at JOB_WORKERS (1 on the 4 GB profile, 2 on the 8 GB
+    # profile), which a 2-core CPU can sustain without thrashing. A higher per-job
+    # render pool would multiply by JOB_WORKERS and overwhelm low-core machines.
+    renders = ThreadPoolExecutor(1)
     futures = []
     step = BLOCK * 16000 if span > PROGRESSIVE_FROM else hi - lo
     blocks = [(x, min(hi, x + step)) for x in range(lo, hi, step)] or [(lo, hi)]
@@ -1503,6 +1656,15 @@ def _run_job(job):
     if futures:
         _set(job, stage="Finishing the clips", progress=max(job["progress"], 0.92))
     _wait_for_clips(job, futures, began, renders._max_workers)
+
+    # Release the full decoded audio as soon as rendering is complete.
+    # slim() only needs it when PEAKCUT_TIDY=1; otherwise it returns immediately
+    # without touching audio. Keeping the full array (up to ~115 MB per hour of
+    # source) alive for the rest of the job is wasteful on low-memory machines.
+    if not tidies_sources():
+        del audio
+        audio = None
+
     if exact:           # keep our own words for the clips in the saved transcript, so editing a clip later uses them
         for a_s, b_s, tw in exact.values():
             words = [w for w in words if not a_s <= w["s"] < b_s] + tw
@@ -1534,7 +1696,8 @@ def _run_job(job):
         slim(job, audio)                 # only the clips are kept from here on (only with PEAKCUT_TIDY=1)
     except Exception:  # noqa: BLE001 - the video is done either way; housekeeping tries again later
         traceback.print_exc()
-    del audio
+    if audio is not None:
+        del audio
 
 
 def _worker(quick_only=False):
@@ -1553,6 +1716,13 @@ def _worker(quick_only=False):
             continue
         token = ctx._uid.set(job["user"])  # everything this job does runs as its owner
         try:
+            # Wait for housekeeping to release permission before starting heavy
+            # work (transcription, rendering, or slimming). Housekeeping holds
+            # permission only for the duration of its cleanup, so this is a brief
+            # wait and never blocks unrelated API requests.
+            with _housekeeping_cv:
+                while _housekeeping_active:
+                    _housekeeping_cv.wait()
             if kind == "job":
                 _run_job(job)
             else:

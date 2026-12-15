@@ -116,13 +116,29 @@ def site_allowed(url: str) -> bool:
 
 
 def run(cmd, cwd=None, timeout=3600):
+    """Run a subprocess command. If the command is ffmpeg, acquire a global
+    concurrency slot first so multiple ffmpeg encodes don't overwhelm a
+    low-core machine. The slot is released on every path: success, failure,
+    timeout, and exception."""
+    from . import jobs
+    is_ffmpeg = (
+        isinstance(cmd, list) and len(cmd) > 0 and cmd[0].lower().endswith("ffmpeg")
+    )
+    if is_ffmpeg:
+        jobs.acquire_ffmpeg_slot()
     try:
         p = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, encoding="utf-8",
                            errors="replace", creationflags=NO_WINDOW, timeout=timeout)
     except subprocess.TimeoutExpired:
+        jobs.release_ffmpeg_slot()
         raise RuntimeError(f"{Path(str(cmd[0])).name} took too long and was stopped.")
+    except Exception:
+        jobs.release_ffmpeg_slot()
+        raise
     if p.returncode != 0:
+        jobs.release_ffmpeg_slot()
         raise RuntimeError(f"{Path(str(cmd[0])).name} failed: {p.stderr[-1500:]}")
+    jobs.release_ffmpeg_slot()
     return p.stdout
 
 

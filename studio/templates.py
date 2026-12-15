@@ -327,8 +327,12 @@ def video_thumb(job_id: str):
     if out.is_file():
         return out
     for src in _job_sources(j)[:3]:
-        subprocess.run(["ffmpeg", "-y", "-v", "error", "-ss", "1", "-i", src, "-frames:v", "1", "-vf", "scale=480:-2", "-q:v", "5", str(out)],
-                       capture_output=True, timeout=60, creationflags=media.NO_WINDOW)
+        jobs.acquire_ffmpeg_slot()
+        try:
+            subprocess.run(["ffmpeg", "-y", "-v", "error", "-ss", "1", "-i", src, "-frames:v", "1", "-vf", "scale=480:-2", "-q:v", "5", str(out)],
+                           capture_output=True, timeout=60, creationflags=media.NO_WINDOW)
+        finally:
+            jobs.release_ffmpeg_slot()
         if out.is_file() and out.stat().st_size > 1000:
             return out
     return None
@@ -386,9 +390,13 @@ def sample() -> tuple:
     tmp = d / "style-sample.tmp.mp4"
 
     def make(inp):
-        subprocess.run(["ffmpeg", "-y", "-v", "error", *inp, "-an", "-vf", "scale=640:360:force_original_aspect_ratio=increase,crop=640:360,fps=24",
-                        "-c:v", "libx264", "-preset", "veryfast", "-crf", "28", "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(tmp)],
-                       capture_output=True, timeout=120, creationflags=media.NO_WINDOW)
+        jobs.acquire_ffmpeg_slot()
+        try:
+            subprocess.run(["ffmpeg", "-y", "-v", "error", *inp, "-an", "-vf", "scale=640:360:force_original_aspect_ratio=increase,crop=640:360,fps=24",
+                            "-c:v", "libx264", "-preset", "veryfast", "-crf", "28", "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(tmp)],
+                           capture_output=True, timeout=120, creationflags=media.NO_WINDOW)
+        finally:
+            jobs.release_ffmpeg_slot()
         return tmp.is_file() and tmp.stat().st_size > 20000          # a real few seconds of video, not an empty file
 
     ok, key = False, "colours"
@@ -407,10 +415,18 @@ def sample() -> tuple:
     if not ok and not make(["-f", "lavfi", "-i", f"gradients=s=640x360:c0=0x5B3B2C:c1=0xC26A3A:c2=0x3A5A6B:c3=0xFF8B33:speed=0.03:d={SAMPLE_SECONDS}"]):
         raise RuntimeError("Couldn't make the style preview video")
     tmp.replace(mp4)
-    subprocess.run(["ffmpeg", "-y", "-v", "error", "-ss", "0", "-i", str(mp4), "-frames:v", "1", "-q:v", "4", str(jpg)],
-                   capture_output=True, timeout=60, creationflags=media.NO_WINDOW, check=True)
-    subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(jpg), "-vf", "scale=96:54,boxblur=6:2,eq=brightness=-0.14:saturation=1.15,scale=320:180",
-                    "-q:v", "5", str(blur)], capture_output=True, timeout=60, creationflags=media.NO_WINDOW, check=True)
+    jobs.acquire_ffmpeg_slot()
+    try:
+        subprocess.run(["ffmpeg", "-y", "-v", "error", "-ss", "0", "-i", str(mp4), "-frames:v", "1", "-q:v", "4", str(jpg)],
+                       capture_output=True, timeout=60, creationflags=media.NO_WINDOW, check=True)
+    finally:
+        jobs.release_ffmpeg_slot()
+    jobs.acquire_ffmpeg_slot()
+    try:
+        subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(jpg), "-vf", "scale=96:54,boxblur=6:2,eq=brightness=-0.14:saturation=1.15,scale=320:180",
+                        "-q:v", "5", str(blur)], capture_output=True, timeout=60, creationflags=media.NO_WINDOW, check=True)
+    finally:
+        jobs.release_ffmpeg_slot()
     made.write_text(key, encoding="utf-8")
     (d / "style-sample-cam.json").unlink(missing_ok=True)
     return mp4, jpg

@@ -1285,6 +1285,11 @@ class Session:
                 pass
         self.finished = True
         SESSIONS.pop(self.job["id"], None)
+        # Release the live-session slot so another recording can start.
+        try:
+            jobs.release_live_slot(self.job["user"])
+        except Exception:  # noqa: BLE001 - slot release must not break cleanup
+            pass
 
 
 def _clip_span(clip, src_offset, src_end):
@@ -1458,25 +1463,44 @@ def start_session(creator: dict, url=None) -> dict:
                                   "Twitch and Kick streams still work. YouTube"))
     if len(active_mine()) >= config.MAX_LIVE_PER_USER:
         raise ValueError(f"You're already recording {len(active_mine())} streams, the most this server allows at once. Stop one first.")
-    if _full(url):
+    # Atomically reserve a live-session slot before starting. This closes the
+    # TOCTOU race between the MAX_LIVE_TOTAL check and Session.start(): without
+    # it, concurrent start_session() calls could all observe room and exceed
+    # the configured limit.
+    uid = ctx.uid()
+    if not jobs.reserve_live_slot(uid):
         raise ValueError("PeakCut is recording as many streams as it can right now. Try again in a little while.")
-    if tools.missing():
-        raise ValueError(tools.HELP)
-    if lang != fetch_model.DEFAULT and not transcribe.REMOTE and not fetch_model.ready(lang):
-        raise ValueError(f"This creator speaks {fetch_model.label(lang)}, and its speech model isn't on this computer "
-                         "yet. Add it in Settings → Speech models (an admin can do this), then start recording again.")
-    job = jobs.create({"type": "live", "url": url, "name": f"{creator['name']} live"}, {}, enqueue=False,
-                      creator=creator["id"], kind="live")
-    job.update(status="live", stage="Connecting to the stream", lang=lang)
-    jobs.save(job)
-    Session(job, creator).start()
-    return job
+    try:
+        if load.busy():
+            jobs.release_live_slot(uid)
+            raise ValueError("PeakCut is recording as many streams as it can right now. Try again in a little while.")
+        if tools.missing():
+            jobs.release_live_slot(uid)
+            raise ValueError(tools.HELP)
+        if lang != fetch_model.DEFAULT and not transcribe.REMOTE and not fetch_model.ready(lang):
+            jobs.release_live_slot(uid)
+            raise ValueError(f"This creator speaks {fetch_model.label(lang)}, and its speech model isn't on this computer "
+                             "yet. Add it in Settings → Speech models (an admin can do this), then start recording again.")
+        job = jobs.create({"type": "live", "url": url, "name": f"{creator['name']} live"}, {}, enqueue=False,
+                          creator=creator["id"], kind="live")
+        job.update(status="live", stage="Connecting to the stream", lang=lang)
+        jobs.save(job)
+        # Wait for housekeeping to release permission before starting a live
+        # recording, so cleanup never competes with an active session.
+        with jobs._housekeeping_cv:
+            while jobs._housekeeping_active:
+                jobs._housekeeping_cv.wait()
+        Session(job, creator).start()
+        return job
+    except Exception:
+        jobs.release_live_slot(uid)
+        raise
 
 
 def _full(url) -> bool:
     """No room for one more stream: as many as this machine may record, or it is busy already."""
     n = len(active())
-    return n >= config.MAX_LIVE_TOTAL or bool(n and load.busy())
+    return n >= config.MAX_LIVE_TOTAL or load.busy()
 
 
 def _watch_user(uid):

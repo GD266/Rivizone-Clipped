@@ -53,14 +53,19 @@ EDGE = 2.2                 # how much brighter than the average line a border mu
 
 def _frames(path: str | Path, count: int = MAX_FRAMES) -> np.ndarray:
     """The video as a few grey frames, spread through it."""
+    from . import jobs
     try:
         dur = _duration(path)
         rate = max(count / dur, 0.02) if dur > 0 else 0.2
-        proc = subprocess.run(
-            ["ffmpeg", "-v", "error", "-i", str(path),
-             "-vf", f"fps={rate:.4f},scale={W}:{H},format=gray",
-             "-frames:v", str(count), "-f", "rawvideo", "-"],
-            capture_output=True, timeout=180)
+        jobs.acquire_ffmpeg_slot()
+        try:
+            proc = subprocess.run(
+                ["ffmpeg", "-v", "error", "-i", str(path),
+                 "-vf", f"fps={rate:.4f},scale={W}:{H},format=gray",
+                 "-frames:v", str(count), "-f", "rawvideo", "-"],
+                capture_output=True, timeout=180)
+        finally:
+            jobs.release_ffmpeg_slot()
     except Exception:  # noqa: BLE001 - no ffmpeg or an unreadable file: no facecam, not a failure
         return np.zeros((0, H, W), dtype=np.uint8)
     raw = proc.stdout or b""
@@ -296,14 +301,19 @@ def _overlap(a, box) -> float:
 
 def _full_frame(path: str | Path) -> np.ndarray | None:
     """One grey frame at full size, from the middle of the video: where the borders are measured."""
+    from . import jobs
     w, h = _size(path)
     if not w or not h:
         return None
     try:
-        raw = subprocess.run(
-            ["ffmpeg", "-v", "error", "-ss", f"{max(0.0, _duration(path) / 2.0):.1f}", "-i", str(path),
-             "-frames:v", "1", "-f", "rawvideo", "-pix_fmt", "gray", "-"],
-            capture_output=True, timeout=120).stdout or b""
+        jobs.acquire_ffmpeg_slot()
+        try:
+            raw = subprocess.run(
+                ["ffmpeg", "-v", "error", "-ss", f"{max(0.0, _duration(path) / 2.0):.1f}", "-i", str(path),
+                 "-frames:v", "1", "-f", "rawvideo", "-pix_fmt", "gray", "-"],
+                capture_output=True, timeout=120).stdout or b""
+        finally:
+            jobs.release_ffmpeg_slot()
     except Exception:  # noqa: BLE001
         return None
     if len(raw) < w * h:
@@ -382,12 +392,17 @@ def _finish(path: str | Path, found: dict, w: int, h: int, still: np.ndarray) ->
 
 def _frame_jpeg(path: str | Path, width: int = 768) -> bytes:
     """One frame of the stream, small, as a JPEG: what a model is shown."""
+    from . import jobs
     try:
-        return subprocess.run(
-            ["ffmpeg", "-v", "error", "-ss", f"{max(0.0, _duration(path) / 2.0):.1f}", "-i", str(path),
-             "-frames:v", "1", "-vf", f"scale={width}:-2", "-pix_fmt", "yuvj420p", "-q:v", "4",
-             "-f", "image2pipe", "-vcodec", "mjpeg", "-"],
-            capture_output=True, timeout=120).stdout or b""
+        jobs.acquire_ffmpeg_slot()
+        try:
+            return subprocess.run(
+                ["ffmpeg", "-v", "error", "-ss", f"{max(0.0, _duration(path) / 2.0):.1f}", "-i", str(path),
+                 "-frames:v", "1", "-vf", f"scale={width}:-2", "-pix_fmt", "yuvj420p", "-q:v", "4",
+                 "-f", "image2pipe", "-vcodec", "mjpeg", "-"],
+                capture_output=True, timeout=120).stdout or b""
+        finally:
+            jobs.release_ffmpeg_slot()
     except Exception:  # noqa: BLE001
         return b""
 
@@ -501,6 +516,7 @@ def _no_window() -> int:
 
 def _greys(paths, n=10):
     """Grey FW x FH frames spread over the files (ffmpeg jumps straight to each moment)."""
+    from . import jobs
     out = []
     paths = [str(p) for p in paths if Path(p).is_file()]
     if not paths:
@@ -510,9 +526,13 @@ def _greys(paths, n=10):
         dur = _duration(p)
         for t in ([dur * (i + 1) / (per + 1) for i in range(per)] if dur > 1 else [0.0]):
             try:
-                raw = subprocess.run(["ffmpeg", "-v", "quiet", "-ss", f"{t:.2f}", "-i", p, "-frames:v", "1",
-                                      "-vf", f"scale={FW}:{FH}", "-f", "rawvideo", "-pix_fmt", "gray", "pipe:1"],
-                                     capture_output=True, timeout=30, creationflags=_no_window()).stdout
+                jobs.acquire_ffmpeg_slot()
+                try:
+                    raw = subprocess.run(["ffmpeg", "-v", "quiet", "-ss", f"{t:.2f}", "-i", p, "-frames:v", "1",
+                                          "-vf", f"scale={FW}:{FH}", "-f", "rawvideo", "-pix_fmt", "gray", "pipe:1"],
+                                         capture_output=True, timeout=30, creationflags=_no_window()).stdout
+                finally:
+                        jobs.release_ffmpeg_slot()
             except (subprocess.SubprocessError, OSError):
                 continue
             if len(raw) == FW * FH:
@@ -553,18 +573,20 @@ Answer with JSON only: {{"found": true, "box_2d": [ymin, xmin, ymax, xmax]}} or 
 
 def _picture(paths) -> bytes:
     """One colour frame (JPEG, FW x FH) from the middle of the first file that can be read, for the AI."""
+    from . import jobs
     for p in [str(p) for p in paths if Path(p).is_file()]:
+        jobs.acquire_ffmpeg_slot()
         try:
             jpg = subprocess.run(["ffmpeg", "-v", "quiet", "-ss", f"{max(0.0, _duration(p) / 2):.2f}", "-i", p, "-frames:v", "1",
                                   "-vf", f"scale={FW}:{FH}", "-q:v", "3", "-f", "image2pipe", "-vcodec", "mjpeg", "pipe:1"],
                                  capture_output=True, timeout=30, creationflags=_no_window()).stdout
-        except (subprocess.SubprocessError, OSError):
+        except Exception:  # noqa: BLE001 - an unreadable frame must not stop facecam detection
+            jobs.release_ffmpeg_slot()
             continue
+        jobs.release_ffmpeg_slot()
         if jpg[:2] == b"\xff\xd8":
             return jpg
     return b""
-
-
 def _snap_lines(box, grays):
     """Each edge of a box (pixels) moved onto the cam's real border when one is close: a line that stays put in most
     frames, along that side, within 3% of the frame; or the frame's own edge within 1.5%."""

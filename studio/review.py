@@ -8,7 +8,7 @@ import subprocess
 
 from PIL import Image, ImageDraw, ImageFont
 
-from . import media
+from . import media, jobs
 
 W, H, LABEL = 320, 180, 24
 COLS, ROWS = 4, 5           # frames on one sheet: small enough that a model still sees each of them
@@ -17,6 +17,7 @@ MAX_FRAMES = 100
 
 def _frame(piece, at):
     """One frame of a buffer piece, `at` seconds into it, or None when it can't be read."""
+    jobs.acquire_ffmpeg_slot()
     try:
         out = subprocess.run(
             # -ss after -i: seeking inside a short piece with one keyframe finds nothing, so it is read from its start
@@ -25,8 +26,10 @@ def _frame(piece, at):
              "-pix_fmt", "rgb24", "-f", "rawvideo", "-"],
             # run inside the buffer folder: a short name keeps very deep folders working on Windows
             cwd=piece.parent, capture_output=True, timeout=30, creationflags=media.NO_WINDOW)
-    except (OSError, subprocess.SubprocessError):
+    except Exception:  # noqa: BLE001 - an unreadable frame must not stop a review
+        jobs.release_ffmpeg_slot()
         return None
+    jobs.release_ffmpeg_slot()
     return Image.frombytes("RGB", (W, H), out.stdout) if len(out.stdout) == W * H * 3 else None
 
 

@@ -789,8 +789,15 @@ def _render_in(work: Path, src: Path, out_dir: Path, name: str, start, end, layo
     encoders.append(("x264", ["yuv420p", "-c:v", "libx264", "-crf", "21", "-preset", "veryfast"]))
     err, ok = None, False
     for label, enc in encoders:
-        p = subprocess.run(base + enc + [f"{name}.mp4"], cwd=work, capture_output=True, text=True,
-                           encoding="utf-8", errors="replace", creationflags=NO_WINDOW, timeout=RENDER_SECONDS)
+        # Acquire the global ffmpeg concurrency slot before encoding so multiple
+        # clips (and live recordings) do not saturate a low-core CPU.
+        from . import jobs
+        jobs.acquire_ffmpeg_slot()
+        try:
+            p = subprocess.run(base + enc + [f"{name}.mp4"], cwd=work, capture_output=True, text=True,
+                               encoding="utf-8", errors="replace", creationflags=NO_WINDOW, timeout=RENDER_SECONDS)
+        finally:
+            jobs.release_ffmpeg_slot()
         if p.returncode == 0:
             if label == "qsv":
                 _qsv_ok = True
