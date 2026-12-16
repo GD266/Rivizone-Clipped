@@ -375,11 +375,11 @@ def _snap(clip, lines, words, min_len, max_len, duration):
     return round(max(0.0, s - 0.15), 2), round(min(duration, e + tail), 2)
 
 
-NEED_KEY = "Add your AI key first (the AI page, at the bottom of the sidebar). PeakCut needs it to find the moments."
+NEED_KEY = "Add your AI key first (the AI page, at the bottom of the sidebar). RiviZone Clipped needs it to find the moments."
 
 
 class NoAI(RuntimeError):
-    """The AI can't be used, so no moments can be picked. PeakCut does not guess them from the sound."""
+    """The AI can't be used, so no moments can be picked. RiviZone Clipped does not guess them from the sound."""
 
 
 def require_ai():

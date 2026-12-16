@@ -1,19 +1,19 @@
-# PeakCut
+# RiviZone Clipped
 
 Turn long videos and live streams into captioned vertical clips, ready to post. Free and open source: run it on
 your own computer or server, with your own AI key.
 
-> **Want the full PeakCut, with nothing to install?** Use it at **[peakcut.live](https://peakcut.live)**. It runs in
-> your browser, the AI is included, live streams are recorded on PeakCut's servers, and new features arrive there
+> **Want the full RiviZone Clipped, with nothing to install?** Use it at **[peakcut.live](https://peakcut.live)**. It runs in
+> your browser, the AI is included, live streams are recorded on RiviZone Clipped's servers, and new features arrive there
 > first. [Start a free trial →](https://peakcut.live)
 
-Paste a YouTube, Twitch or Kick link (or upload a file) and PeakCut finds the moments worth clipping, cuts them to
+Paste a YouTube, Twitch or Kick link (or upload a file) and RiviZone Clipped finds the moments worth clipping, cuts them to
 9:16, adds word-by-word captions and a hook, and can post them to your connected accounts. It can also record a
 creator's live stream and clip the highlights while the stream is still running.
 
 ## This repository or peakcut.live
 
-This repository is the free, open-source PeakCut: you run it yourself and bring your own AI key. The web version at
+This repository is the free, open-source RiviZone Clipped: you run it yourself and bring your own AI key. The web version at
 [peakcut.live](https://peakcut.live) is the same idea with much more done for you.
 
 | | Open source (this repository) | [peakcut.live](https://peakcut.live) |
@@ -21,22 +21,22 @@ This repository is the free, open-source PeakCut: you run it yourself and bring 
 | Price | Free | Free trial, then a monthly plan |
 | Setup | Python, ffmpeg and a terminal | None: sign in and paste a link |
 | AI | Your own key from an AI service | Included |
-| Live recording | Only while your computer is on | On PeakCut's servers: your computer can be off |
+| Live recording | Only while your computer is on | On RiviZone Clipped's servers: your computer can be off |
 | Posting to YouTube and TikTok | Make your own Google and TikTok developer apps first | Connect your account in one click |
 | YouTube links YouTube blocks | Download the video and upload it | Extra routes that get the video for you |
 | Newest features | Added here later, and not all of them | First, like the "follow the speaker" layout |
 | Updates | Update now in the dashboard | Always the latest version |
 
-Found PeakCut through GitHub and just want clips? [peakcut.live](https://peakcut.live) is the quickest way.
+Found RiviZone Clipped through GitHub and just want clips? [peakcut.live](https://peakcut.live) is the quickest way.
 
-### The only official PeakCut websites
+### The only official RiviZone Clipped websites
 
-PeakCut is made by [Haziq Qasmi](https://haziqqasmi.com). The only official PeakCut websites are:
+RiviZone Clipped is made by [GD266](https://github.com/GD266). The only official RiviZone Clipped websites are:
 
 - **[peakcut.live](https://peakcut.live)**, the main site
 - **[peakcut.haziqqasmi.com](https://peakcut.haziqqasmi.com)**, the older address, still in use
 
-Any other site, app or download using the PeakCut name is not ours. Don't sign in, pay or download anything there.
+Any other site, app or download using the RiviZone Clipped name is not ours. Don't sign in, pay or download anything there.
 Get the open-source version only from this repository: forks and copies linked elsewhere have not been checked by us.
 
 ## What it does
@@ -56,7 +56,7 @@ Get the open-source version only from this repository: forks and copies linked e
 ### Buffered quality review (optional)
 
 Off by default. Turn it on for a streamer under their settings, **How the AI decides**. Instead of reacting to
-jumps and phrases, PeakCut waits for a batch of 10 to 15 minutes, looks at frames and the transcript together, and
+jumps and phrases, RiviZone Clipped waits for a batch of 10 to 15 minutes, looks at frames and the transcript together, and
 makes at most one clip, only when two checks approve it. Many batches give no clip. It uses your own score,
 length and clips-per-hour settings. It needs an AI model that can look at pictures, and sends frames of the stream
 to your AI service, which usually costs more per check than words alone. The AI sees still frames, not video, so it
@@ -65,9 +65,9 @@ can miss quick or quiet moments. A moment already clipped by hand is not clipped
 ## Quick start
 
 You need Python 3.10 or newer and `ffmpeg`. On Windows: `winget install Gyan.FFmpeg`. On a Mac: `brew install ffmpeg`.
-On Linux: `sudo apt install ffmpeg`. PeakCut finds it by itself and tells you in the dashboard if it is missing.
+On Linux: `sudo apt install ffmpeg`. RiviZone Clipped finds it by itself and tells you in the dashboard if it is missing.
 
-Put PeakCut in a short folder that stays put: `C:\peakcut` on Windows, `~/peakcut` on a Mac or Linux. Not inside a
+Put RiviZone Clipped in a short folder that stays put: `C:\peakcut` on Windows, `~/peakcut` on a Mac or Linux. Not inside a
 temporary folder or an AI assistant's workspace: those get cleaned up, and on Windows a folder that deep stops the
 speech model from loading (Windows can't open files whose full path is over 260 characters). If an AI assistant
 installs it for you, it should ask you where to put it first ([AGENTS.md](AGENTS.md) tells it to).
@@ -109,7 +109,7 @@ your AI service, paste your key and press **Save and test** (see [Choose your AI
 
 ## Choose your AI
 
-PeakCut needs a chat model that can return JSON. The easy way is in the dashboard: the **AI** page. Pick the
+RiviZone Clipped needs a chat model that can return JSON. The easy way is in the dashboard: the **AI** page. Pick the
 service, paste your key, press **Find models** to choose from the service's own list, then **Save and test**. The
 key is kept in the data folder on your machine and is never shown again.
 
@@ -146,8 +146,8 @@ PEAKCUT_AI_KEY=your-key-here
 
 ### Videos in Arabic
 
-PeakCut hears English by default. To clip videos in Arabic, add the Arabic speech model once in
-**Settings → Speech models** (about 107 MB), or choose **Arabic** under Options when adding a video and PeakCut
+RiviZone Clipped hears English by default. To clip videos in Arabic, add the Arabic speech model once in
+**Settings → Speech models** (about 107 MB), or choose **Arabic** under Options when adding a video and RiviZone Clipped
 offers to download it. Set a creator's language on their Setup page so their live recordings use it too.
 It understands Modern Standard Arabic and everyday dialects, and the AI turns English words said in between
 back into English. Captions on the clips are in English.
@@ -171,7 +171,7 @@ Everything is set through environment variables, normally in a `.env` file next 
 
 This only matters with accounts switched on (`PEAKCUT_ACCOUNTS=1`); without them you are the owner and can do
 everything. An account is an admin only when the database says so. No email address is special in the code and no web request
-can change a role. Do it on the machine that runs PeakCut:
+can change a role. Do it on the machine that runs RiviZone Clipped:
 
 ```bash
 python -m studio.admin grant you@example.com
@@ -198,10 +198,10 @@ assistants.
 
 ## Where your videos and clips are kept
 
-Everything PeakCut keeps is in one folder: videos, clips, recordings, creators, settings and the speech model. By
-default it is the `data` folder inside PeakCut. **Settings, Storage** shows the folder and how much room its drive
-has, opens it in one click, and lets you move it to another drive: choose the new folder, and PeakCut moves
-everything there the next time it starts. If the drive is nearly full, PeakCut says so and stops taking new videos
+Everything RiviZone Clipped keeps is in one folder: videos, clips, recordings, creators, settings and the speech model. By
+default it is the `data` folder inside RiviZone Clipped. **Settings, Storage** shows the folder and how much room its drive
+has, opens it in one click, and lets you move it to another drive: choose the new folder, and RiviZone Clipped moves
+everything there the next time it starts. If the drive is nearly full, RiviZone Clipped says so and stops taking new videos
 until there is room. (`PEAKCUT_DATA` in `.env` still works and takes priority.)
 
 ## Updating
@@ -210,10 +210,10 @@ With a git install, press **Update now** on the notice in the dashboard, or swit
 automatically** (off by default). It waits until nothing is recording or being made, and keeps the old version if the
 new one can't start. To do it by hand instead:
 
-PeakCut checks GitHub once a minute while it runs. When a newer version is out, the dashboard shows a notice
+RiviZone Clipped checks GitHub once a minute while it runs. When a newer version is out, the dashboard shows a notice
 within a minute or two (no restart needed), with what changed
 and how to update: ask your AI coding assistant to do it (the notice has a sentence to paste), or run
-`git pull && pip install -r requirements.txt` in the PeakCut folder and restart it (with Docker:
+`git pull && pip install -r requirements.txt` in the RiviZone Clipped folder and restart it (with Docker:
 `git pull && docker compose up -d --build`). Your `.env`, keys and clips are not touched. Only the two commit ids
 are sent to GitHub; set `PEAKCUT_UPDATE_CHECK=0` to turn the check off.
 
@@ -246,7 +246,7 @@ queue tests against it, then removes it. It needs no keys and never touches real
 
 ## Security
 
-- With sign-in off, PeakCut listens on this computer only (`127.0.0.1`), refuses changes sent by other websites,
+- With sign-in off, RiviZone Clipped listens on this computer only (`127.0.0.1`), refuses changes sent by other websites,
   and only answers to its own address. Do not expose it to the internet that way: turn accounts on.
 - Passwords are stored only as salted scrypt hashes. Sessions are random tokens stored hashed; cookies are HTTP-only.
 - Every route works out who is asking from the session, never from the request, so users only reach their own data.
@@ -264,4 +264,4 @@ post, and for following the terms of the sites you fetch from and post to.
 [MIT](LICENSE). Caption fonts in `studio/fonts/` (Anton, Archivo Black, Poppins) are under the SIL Open Font
 License; the licence texts are in the same folder.
 
-The licence covers the code, not the PeakCut name or logo: see [TRADEMARKS.md](TRADEMARKS.md).
+The licence covers the code, not the RiviZone Clipped name or logo: see [TRADEMARKS.md](TRADEMARKS.md).

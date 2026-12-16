@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PeakCut</title>
+<title>RiviZone Clipped</title>
 <link rel="icon" type="image/svg+xml" href="/brand/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -34,8 +34,9 @@ button:focus-visible,a:focus-visible,.btn:focus-visible,label:focus-visible,[dat
 .app{display:grid;grid-template-columns:240px minmax(0,1fr);height:100vh}
 .side{background:var(--frame);color:var(--frame-text);display:flex;flex-direction:column;height:100vh;padding:14px 10px 12px;min-width:0}
 .side-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 4px 22px 6px}
-.side-head .logo{height:36px;width:auto;display:block}
-.side-head .mark{display:none;width:34px;height:34px}
+.side-head .brand{display:flex;align-items:center;gap:8px}
+.side-head .brand-mark{width:34px;height:34px;border-radius:8px;background:linear-gradient(135deg,#FF8B33,#F27A1F);display:grid;place-items:center;font-weight:800;color:#fff;font-size:16px;flex:none}
+.side-head .brand-text{font-weight:700;color:var(--frame-text);font-size:15px;white-space:nowrap;letter-spacing:-0.02em}
 .icon-btn{width:36px;height:36px;display:grid;place-items:center;border-radius:var(--r);border:0;background:transparent;color:var(--dim);cursor:pointer;flex:none}
 .side .icon-btn{color:var(--frame-dim)}
 .icon-btn:active{background:var(--muted)}.side .icon-btn:active{background:var(--frame-2)}
@@ -2248,8 +2249,7 @@ textarea.cpg-in{height:auto;padding:8px 12px;resize:vertical}.cpg-in:focus{borde
 <body>
 <div class="app" id="app">
   <aside class="side" aria-label="Sidebar">
-    <div class="side-head"><img class="logo" src="/brand/logo-light.svg" alt="PeakCut"><img class="mark" src="/brand/favicon.svg" alt="PeakCut">
-      <button class="icon-btn collapse" data-act="collapse" id="collapseBtn" aria-label="Collapse sidebar"></button></div>
+    <div class="side-head"><div class="brand"><div class="brand-mark">R</div><div class="brand-text">RiviZone Clipped</div></div><button class="icon-btn collapse" data-act="collapse" id="collapseBtn" aria-label="Collapse sidebar"></button></div>
     <nav class="nav" id="nav" aria-label="Main"></nav>
     <div class="side-foot" id="foot"></div>
   </aside>
@@ -2399,15 +2399,15 @@ function startTour() {
   if (S.view !== "overview") go("overview");
   // sel: what the step points at.  side: it lives in the sidebar (opened for the step on phones).  dock: where the card sits on phones.
   const steps = [
-    {t: "Welcome to PeakCut", x: `Long videos and live streams go in, captioned vertical clips come out. Here is a quick look around.`,
+    {t: "Welcome to RiviZone Clipped", x: `Long videos and live streams go in, captioned vertical clips come out. Here is a quick look around.`,
      chips: [["link", "Paste a link"], ["scissors", "Get clips", 1], ["radio", "Live streams"]]},
-    {t: "Start with any video", x: "Paste a YouTube, Twitch or Kick link, or upload a file. PeakCut finds the best moments and makes each one a captioned short.",
+    {t: "Start with any video", x: "Paste a YouTube, Twitch or Kick link, or upload a file. RiviZone Clipped finds the best moments and makes each one a captioned short.",
      sel: "#addform", dock: "bottom", chips: [["link", "Paste a link"], ["up", "Upload"], ["scissors", "Make clips", 1]]},
-    {t: "Streamers", x: "See who is live right now and the biggest names. Press Start clipping live, or save a streamer and PeakCut clips them every time they go live.",
+    {t: "Streamers", x: "See who is live right now and the biggest names. Press Start clipping live, or save a streamer and RiviZone Clipped clips them every time they go live.",
      sel: '#nav [data-v="discover"]', side: 1, dock: "bottom", chips: [["radio", "Live now", 1], ["plus", "Save"], ["bolt", "Auto-clip"]]},
     {t: "Campaigns", x: "Clipping for a paid campaign? Add its logo, hashtags and rules once, and every new clip follows them.",
      sel: '#nav [data-v="campaigns"]', side: 1, dock: "bottom", chips: [["coins", "Campaigns", 1], ["sliders", "Rules"], ["check", "Every clip"]]},
-    {t: "Your creators", x: "Each streamer gets a workspace with their channels, settings and clips. PeakCut can record them whenever they go live.",
+    {t: "Your creators", x: "Each streamer gets a workspace with their channels, settings and clips. RiviZone Clipped can record them whenever they go live.",
      sel: '#nav [data-act="newcreator"]', side: 1, dock: "bottom", chips: [["plusc", "New creator", 1], ["radio", "Auto-record"]]},
     {t: "Every video in one place", x: "All videos holds everything you have made. Open one to trim clips, change captions or download them.",
      sel: '#nav [data-v="library"]', side: 1, dock: "bottom", chips: [["film", "All videos", 1], ["sliders", "Edit"], ["down", "Download"]]},
@@ -2528,7 +2528,7 @@ function aiCard() {
   const k = S.status.ai; if (!k) return "";
   return `<div class="card ai-home"><h2>AI</h2>
     <div class="ai-big">${k.ready ? esc(k.provider || "Ready") : "Not set up"}</div>
-    <p class="ai-sub">${k.ready ? esc(k.model || "") : "PeakCut needs a working AI key to make clips."}</p>
+    <p class="ai-sub">${k.ready ? esc(k.model || "") : "RiviZone Clipped needs a working AI key to make clips."}</p>
     <div class="ai-stats"><div><b>${(k.today_calls || 0).toLocaleString()}</b><span>AI calls today</span></div>
       <div><b>${fmtK(k.today_tokens)}</b><span>Tokens today</span></div></div>
     <div class="row">${!k.ready && S.status.user?.is_admin ? `<button class="btn primary" data-act="go" data-v="usage">${ic("plus")}Add AI key</button>` : ""}<button class="btn" data-act="go" data-v="usage">View usage ${ic("arrowr")}</button></div></div>`;
@@ -2623,7 +2623,7 @@ function drawStream() {
     // moved there by itself (sign-in belongs to one address), so this machine's own numbers get a link to it.
     const here = /^(127\.\d+\.\d+\.\d+|\[::1\])$/.test(location.hostname) && Object.assign(new URL(location.href), {hostname: "localhost"}).href;
     pl.innerHTML = k === "twitch" && ipHost
-      ? `<div class="noembed">${platLogo(k)}<b>Twitch only plays inside sites with a web address</b><span>It will play here once PeakCut is on its domain, or open PeakCut by its name (for example localhost) instead of the number ${esc(location.hostname)}.</span>${here ? `<a class="btn sm" href="${esc(here)}">Open at localhost</a>` : ""}<a class="btn sm" href="${esc(p.channel)}" target="_blank" rel="noopener">Watch on Twitch ${ic("upright")}</a></div>`
+      ? `<div class="noembed">${platLogo(k)}<b>Twitch only plays inside sites with a web address</b><span>It will play here once RiviZone Clipped is on its domain, or open RiviZone Clipped by its name (for example localhost) instead of the number ${esc(location.hostname)}.</span>${here ? `<a class="btn sm" href="${esc(here)}">Open at localhost</a>` : ""}<a class="btn sm" href="${esc(p.channel)}" target="_blank" rel="noopener">Watch on Twitch ${ic("upright")}</a></div>`
       : src ? `<iframe src="${src}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen title="${PLAT[k].name} live stream"></iframe>` : "";
     watchLive(pl.querySelector("iframe"));
   }
@@ -2636,7 +2636,7 @@ function drawStream() {
     ${stats.length ? `<div class="sstats">${stats.map(([v, l]) => `<div><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join("")}</div>` : ""}
     <div class="cta">${rec
       ? `<button class="btn danger" data-act="stoplive" data-j="${esc(rec)}">${ic("stop")}Stop recording</button><small>Recording now. Clips appear below as they're made.</small>`
-      : `<button class="btn primary" data-act="golive" data-url="${esc(p.channel)}"><span class="rdot"></span>Record this stream</button><small>PeakCut watches it and clips the best moments as they happen.</small>`}</div>`);
+      : `<button class="btn primary" data-act="golive" data-url="${esc(p.channel)}"><span class="rdot"></span>Record this stream</button><small>RiviZone Clipped watches it and clips the best moments as they happen.</small>`}</div>`);
 }
 function liveOn(c) { return Object.entries(c.profiles || {}).filter(([k, p]) => p.live && c.channels?.[k] === p.channel).sort(([a, p], [b, q]) => (q.channel === c.channel) - (p.channel === c.channel) || a.localeCompare(b)); }
 function statusBadge(c) {
@@ -2746,7 +2746,7 @@ function updShow(doing, pct) {
   let el = $("#updcard");
   if (!el) {
     el = document.createElement("div"); el.id = "updcard"; el.className = "updcard";
-    el.innerHTML = `<div class="updbox" role="status" aria-live="polite"><h2>Updating PeakCut</h2><p></p><div class="updbar" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i></i></div><small></small></div>`;
+    el.innerHTML = `<div class="updbox" role="status" aria-live="polite"><h2>Updating RiviZone Clipped</h2><p></p><div class="updbar" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i></i></div><small></small></div>`;
     document.body.appendChild(el);
   }
   el.querySelector("p").textContent = doing + "…";
@@ -2762,9 +2762,9 @@ function updWatch() {
   S.updTimer = setInterval(async () => {
     let st;
     try { const r = await fetch("/api/update", {headers: {"Accept": "application/json"}}); if (!r.ok) throw 0; st = await r.json(); }
-    catch { gone = true; pct = Math.min(97, pct + 1); return updShow("Restarting PeakCut", pct); }
+    catch { gone = true; pct = Math.min(97, pct + 1); return updShow("Restarting RiviZone Clipped", pct); }
     if (gone) { updShow("Done", 100); clearInterval(S.updTimer); return setTimeout(() => location.reload(), 700); }
-    if (st.error) { updHide(); return toast("The update didn't work, so PeakCut stayed on this version. " + st.error, "bad"); }
+    if (st.error) { updHide(); return toast("The update didn't work, so RiviZone Clipped stayed on this version. " + st.error, "bad"); }
     if (!st.doing) { updHide(); return; }
     doing = st.doing; pct = Math.max(pct, st.percent || 0);
     pct = Math.min((st.percent || pct) + 12, pct + 1);          // keeps moving inside a long step, never past the next
@@ -2773,13 +2773,13 @@ function updWatch() {
 }
 function updateHow() {
   const up = S.status?.update, d = $("#formdlg"); if (!up || d.open) return;
-  const ai = "Update this PeakCut folder to the latest version from GitHub (git pull), keep my .env and data folder as they are, install any new requirements, and restart PeakCut. Read AGENTS.md first: if this folder's path is long or inside a temporary or assistant workspace, ask me before moving it to a short folder like C:\\peakcut, and never delete anything without asking.";
+  const ai = "Update this RiviZone Clipped folder to the latest version from GitHub (git pull), keep my .env and data folder as they are, install any new requirements, and restart RiviZone Clipped. Read AGENTS.md first: if this folder's path is long or inside a temporary or assistant workspace, ask me before moving it to a short folder like C:\\peakcut, and never delete anything without asking.";
   const cmd = (label, text) => `<h3>${label}</h3><div class="cmd"><code>${esc(text)}</code><button class="btn sm" type="button" data-act="copytext" data-t="${esc(text)}">${ic("copy")}Copy</button></div>`;
-  d.innerHTML = `<form method="dialog" class="dlg upd"><h2>${up.restart ? "The new version is ready" : "A new version of PeakCut is out"}</h2>
-    <p class="help">${up.restart ? "The new files are already in the PeakCut folder. <b>Close PeakCut and start it again</b> to use them." : `You're on <b>${esc(up.current)}</b>. ${up.behind ? `${up.behind} update${up.behind === 1 ? " has" : "s have"} been added since.` : "Newer changes have been added since."}`} Your settings, keys and clips stay as they are.</p>
+  d.innerHTML = `<form method="dialog" class="dlg upd"><h2>${up.restart ? "The new version is ready" : "A new version of RiviZone Clipped is out"}</h2>
+    <p class="help">${up.restart ? "The new files are already in the RiviZone Clipped folder. <b>Close RiviZone Clipped and start it again</b> to use them." : `You're on <b>${esc(up.current)}</b>. ${up.behind ? `${up.behind} update${up.behind === 1 ? " has" : "s have"} been added since.` : "Newer changes have been added since."}`} Your settings, keys and clips stay as they are.</p>
     ${up.notes.length ? `<ul>${up.notes.map(n => `<li>${esc(n.title)} <small>${esc(n.date)}</small></li>`).join("")}</ul>` : ""}
-    ${up.restart ? "" : cmd("Ask your AI coding assistant (Claude, Cursor, Copilot...)", ai) + cmd("Or run it yourself, in the PeakCut folder", "git pull && pip install -r requirements.txt")}
-    <p class="sub">${up.restart ? "" : "Then stop PeakCut and start it again. With Docker, run <code>git pull && docker compose up -d --build</code> instead. "}<a class="lnk" href="${esc(up.url)}" target="_blank" rel="noopener">See every change on GitHub</a></p>
+    ${up.restart ? "" : cmd("Ask your AI coding assistant (Claude, Cursor, Copilot...)", ai) + cmd("Or run it yourself, in the RiviZone Clipped folder", "git pull && pip install -r requirements.txt")}
+    <p class="sub">${up.restart ? "" : "Then stop RiviZone Clipped and start it again. With Docker, run <code>git pull && docker compose up -d --build</code> instead. "}<a class="lnk" href="${esc(up.url)}" target="_blank" rel="noopener">See every change on GitHub</a></p>
     <div class="dlg-foot"><button class="btn" value="later">Remind me next version</button>${S.status.updater?.can ? `<button class="btn" value="ok">Close</button><button class="btn primary" type="button" data-act="updnow" autofocus>Update now</button>` : `<button class="btn primary" value="ok" autofocus>Got it</button>`}</div></form>`;
   d.onclose = () => { if (d.returnValue === "later") { try { localStorage.setItem("peakcut_update_seen", up.latest); } catch {} drawShell(); } };
   d.returnValue = "ok"; d.showModal();
@@ -2860,8 +2860,7 @@ function drawShell() {  const nav = (v, icon, label, extra = "") => `<button cla
   }
   if (S.view === "overview" || S.view === "library") {
     const L = S.status.links || {};
-    act = (L.repo ? `<a class="btn" href="${esc(L.repo)}" target="_blank" rel="noopener" title="Star PeakCut on GitHub">${ic("github")}<span>Star<span class="long"> on GitHub</span></span></a>` : "")
-        + (L.follow ? `<a class="btn primary" href="${esc(L.follow)}" target="_blank" rel="noopener" title="Follow the maker of PeakCut on Instagram">${ic("instagram")}Follow me</a>` : "");
+    act = (L.repo ? `<a class="btn" href="${esc(L.repo)}" target="_blank" rel="noopener" title="Star RiviZone Clipped on GitHub">${ic("github")}<span>Star<span class="long"> RiviZone Clipped on GitHub</span></span></a>` : "");
   }
   act = `${appsBar()}${act}`;   // on every page, before the page's own buttons
   const me = S.status.user;
@@ -2874,14 +2873,14 @@ function drawShell() {  const nav = (v, icon, label, extra = "") => `<button cla
   const done = S.status.updated;
   let doneSeen = "";
   try { doneSeen = localStorage.getItem("peakcut_updated_seen") || ""; } catch {}
-  const upBar = done && done.version !== doneSeen ? `<div class="vb ok" role="status">${ic("check")}<span><b>PeakCut is updated</b> to the latest version (${esc(done.version)}).</span><button class="btn sm primary" data-act="updseen">Got it</button></div>`
-    : up && !upd?.doing && up.latest !== upSeen ? `<div class="vb" role="status">${ic("up")}<span>${up.restart ? "<b>The new version is downloaded.</b> Close PeakCut and start it again to use it." : `A new version of PeakCut is out${up.behind ? `: <b>${up.behind} update${up.behind === 1 ? "" : "s"}</b> since yours` : ""}.`}</span>
+  const upBar = done && done.version !== doneSeen ? `<div class="vb ok" role="status">${ic("check")}<span><b>RiviZone Clipped is updated</b> to the latest version (${esc(done.version)}).</span><button class="btn sm primary" data-act="updseen">Got it</button></div>`
+    : up && !upd?.doing && up.latest !== upSeen ? `<div class="vb" role="status">${ic("up")}<span>${up.restart ? "<b>The new version is downloaded.</b> Close RiviZone Clipped and start it again to use it." : `A new version of RiviZone Clipped is out${up.behind ? `: <b>${up.behind} update${up.behind === 1 ? "" : "s"}</b> since yours` : ""}.`}</span>
     ${upd?.can ? `<button class="btn sm primary" data-act="updnow">Update now</button><button class="btn sm" data-act="updhow">What's new</button>` : `<button class="btn sm primary" data-act="updhow">${up.restart ? "What's new" : "How to update"}</button>`}<button class="btn sm ghost" data-act="updlater" aria-label="Hide until the next version">Later</button></div>` : "";
-  const toolBar = S.status.no_ffmpeg ? `<div class="vb" role="alert">${ic("warn")}<span><b>PeakCut can't make clips yet: ffmpeg isn't installed on this computer.</b> Open a terminal, run <code>winget install Gyan.FFmpeg</code> (Mac: <code>brew install ffmpeg</code>, Linux: <code>sudo apt install ffmpeg</code>), then close PeakCut and start it again.</span></div>` : "";
-  const aiBar = !toolBar && S.status.ai?.problem && me?.is_admin && S.view !== "usage" ? `<div class="vb" role="status">${ic("warn")}<span><b>The AI isn't answering.</b> ${esc(S.status.ai.problem)} PeakCut can't pick clips until this is fixed.</span><button class="btn sm primary" data-act="go" data-v="usage">Open AI</button></div>` : "";
-  const diskBar = !toolBar && S.status.disk_full && S.view !== "settings" ? `<div class="vb" role="alert">${ic("warn")}<span><b>The drive PeakCut saves to is almost full, so it can't take new videos.</b> Free up space on it, or move PeakCut's folder to a bigger drive.</span>${me?.is_admin ? `<button class="btn sm primary" data-act="go" data-v="settings" data-tab="storage">Open Storage</button>` : ""}</div>` : "";
+  const toolBar = S.status.no_ffmpeg ? `<div class="vb" role="alert">${ic("warn")}<span><b>RiviZone Clipped can't make clips yet: ffmpeg isn't installed on this computer.</b> Open a terminal, run <code>winget install Gyan.FFmpeg</code> (Mac: <code>brew install ffmpeg</code>, Linux: <code>sudo apt install ffmpeg</code>), then close RiviZone Clipped and start it again.</span></div>` : "";
+  const aiBar = !toolBar && S.status.ai?.problem && me?.is_admin && S.view !== "usage" ? `<div class="vb" role="status">${ic("warn")}<span><b>The AI isn't answering.</b> ${esc(S.status.ai.problem)} RiviZone Clipped can't pick clips until this is fixed.</span><button class="btn sm primary" data-act="go" data-v="usage">Open AI</button></div>` : "";
+  const diskBar = !toolBar && S.status.disk_full && S.view !== "settings" ? `<div class="vb" role="alert">${ic("warn")}<span><b>The drive RiviZone Clipped saves to is almost full, so it can't take new videos.</b> Free up space on it, or move RiviZone Clipped's folder to a bigger drive.</span>${me?.is_admin ? `<button class="btn sm primary" data-act="go" data-v="settings" data-tab="storage">Open Storage</button>` : ""}</div>` : "";
   put($("#vbanner"), toolBar ? toolBar : diskBar ? diskBar : aiBar ? aiBar : upBar ? upBar : me && me.verified === false ? `<div class="vb" role="status">${ic("warn")}<span>Confirm your email to start clipping. We sent a link to <b>${esc(me.email)}</b>.</span><button class="btn sm" data-act="resendverify">Send a new link</button></div>`
-    : kk && kk.ready === false && S.view !== "usage" ? `<div class="vb" role="status">${ic("bolt")}<span>${me?.is_admin ? "Add your AI key. PeakCut can't make clips or record until you do." : "The AI isn't set up on this server yet, so no clips can be made."}</span>${me?.is_admin && S.view !== "settings" ? `<button class="btn sm primary" data-act="go" data-v="usage">${ic("plus")}Add AI key</button>` : ""}</div>` : "");
+    : kk && kk.ready === false && S.view !== "usage" ? `<div class="vb" role="status">${ic("bolt")}<span>${me?.is_admin ? "Add your AI key. RiviZone Clipped can't make clips or record until you do." : "The AI isn't set up on this server yet, so no clips can be made."}</span>${me?.is_admin && S.view !== "settings" ? `<button class="btn sm primary" data-act="go" data-v="usage">${ic("plus")}Add AI key</button>` : ""}</div>` : "");
   put($("#tpic"), pic); $("#tpic").classList.toggle("live", !!(c && (c.live_job || liveOn(c).length)));
   put($("#utabs"), tabs); moveInd(); $(".topbar").classList.toggle("tabbed", !!tabs);
   put($("#title"), `<span>${esc(title)}</span>`); put($("#subtitle"), subHtml ?? esc(sub)); put($("#actions"), act);
@@ -2992,8 +2991,8 @@ function firstAsk(c, r, existed) {
     const d = $("#formdlg"), lv = r.live;
     d.innerHTML = `<form method="dialog" class="dlg first">
       <div class="peek-top">${dzAv(r, "fp-av")}<div class="fp-who"><b>${esc(c.name)} ${existed ? "is in your creators" : "is added"}</b><span>${lv ? `Live right now${lv.viewers ? ` · ${Number(lv.viewers).toLocaleString()} watching` : ""}` : "Offline right now"}</span></div></div>
-      <p class="help">${lv ? "Start recording and the first clips arrive in a few minutes." : `${esc(c.name)} is offline. PeakCut can start recording by itself the moment they go live:`}</p>
-      <label class="sw"><input type="checkbox" id="fa_auto" checked><span>Always start recording when ${esc(c.name)} goes live<small>PeakCut checks every two minutes, day and night. You can turn this off in Setup.</small></span></label>
+      <p class="help">${lv ? "Start recording and the first clips arrive in a few minutes." : `${esc(c.name)} is offline. RiviZone Clipped can start recording by itself the moment they go live:`}</p>
+      <label class="sw"><input type="checkbox" id="fa_auto" checked><span>Always start recording when ${esc(c.name)} goes live<small>RiviZone Clipped checks every two minutes, day and night. You can turn this off in Setup.</small></span></label>
       <div class="dlg-foot">${lv ? `<button class="btn" value="no">Not now</button>` : ""}${lv ? `<button class="btn primary" value="rec" autofocus><span class="rdot"></span>Start recording</button>` : `<button class="btn primary" value="save" autofocus>Done</button>`}</div></form>`;
     d.onclose = async () => {
       if (d.open) return;          // a late "closed" from the popup before this one: this one is still up
@@ -3024,7 +3023,7 @@ const WN_VER = "2026-11-26";                 // the same string as config.RELEAS
 const WN_TITLE = "Your AI key";
 // post: only shown to people who can post from PeakCut yet
 const WN = [
-  {ic: "bolt", t: "A working AI key is needed", tag: "Important", d: "Without one PeakCut makes no clips and records nothing. It no longer picks moments by sound."},
+  {ic: "bolt", t: "A working AI key is needed", tag: "Important", d: "Without one RiviZone Clipped makes no clips and records nothing. It no longer picks moments by sound."},
   {ic: "sliders", t: "A simpler AI page", tag: "New", d: "Pick a service, paste your key and choose a model. For Gemini, only models your key can use are listed."},
   {ic: "user", t: "More AI services", tag: "New", d: "DeepSeek, Mistral, Together, Kimi, Qwen, LM Studio and more. Get a key shows the free ones."},
   {ic: "up", t: "Update from the dashboard", tag: "New", d: "Press Update now on the notice, or switch on automatic updates in Settings, Updates (off by default)."},
@@ -3115,13 +3114,13 @@ function keepStarting(jobs) {        // after a refresh from the server: keep th
   }
   return jobs;
 }
-const updatesPage = () => `<div class="wn-page"><div class="wn-hero"><span class="wn-k">${esc(WN_TITLE)}</span><h2>What's new in PeakCut</h2><p>The biggest changes, in one place.</p></div>
+const updatesPage = () => `<div class="wn-page"><div class="wn-hero"><span class="wn-k">${esc(WN_TITLE)}</span><h2>What's new in RiviZone Clipped</h2><p>The biggest changes, in one place.</p></div>
   <div class="wn-grid">${updRows()}</div></div>`;
 function whatsNewOnce(force, after) {   // the pop-up, once per release; `after` runs once it is closed
   const then = () => after && after();
   if (!force) { try { if (localStorage.getItem("wn_seen") === WN_VER) return then(); } catch { return then(); } }
   const d = $("#formdlg"); if (d.open) return;
-  d.innerHTML = `<form method="dialog" class="dlg wn-dlg"><div class="wn-hero"><span class="wn-k">${ic("bolt")}${esc(WN_TITLE)}</span><h2>What's new in PeakCut</h2>
+  d.innerHTML = `<form method="dialog" class="dlg wn-dlg"><div class="wn-hero"><span class="wn-k">${ic("bolt")}${esc(WN_TITLE)}</span><h2>What's new in RiviZone Clipped</h2>
       <p>Your clips, your look: ${wnList().length} big new things.</p><button class="wn-x" value="ok" aria-label="Close">${ic("x")}</button></div>
     <div class="wn-body"><div class="wn-grid">${updRows()}</div></div>
     <div class="dlg-foot wn-foot"><button class="btn ghost sm" value="see">See all on one page ${ic("arrowr")}</button><button class="btn primary" value="ok" autofocus>Got it</button></div></form>`;
@@ -3134,7 +3133,7 @@ function checkRelease() {
   const r = S.status?.release; if (!r || r === WN_VER || S.relTold === r) return;
   S.relTold = r;
   const d = $("#formdlg"); if (d.open) return;
-  d.innerHTML = `<form method="dialog" class="dlg wn-dlg wn-new"><div class="wn-hero"><span class="wn-k">${ic("bolt")}Update ready</span><h2>A new version of PeakCut is out</h2>
+  d.innerHTML = `<form method="dialog" class="dlg wn-dlg wn-new"><div class="wn-hero"><span class="wn-k">${ic("bolt")}Update ready</span><h2>A new version of RiviZone Clipped is out</h2>
       <p>Refresh to get it. Recordings and videos keep going while you do.</p></div>
     <div class="dlg-foot wn-foot"><button class="btn ghost" value="later">Later</button><button class="btn primary" value="go" autofocus>Refresh now</button></div></form>`;
   d.onclose = () => { if (d.open) return; const v = d.returnValue; d.innerHTML = ""; if (v === "go") location.href = "/app/updates"; };
@@ -3183,7 +3182,7 @@ function dzPlay(k) {
 
 function myStreamers() {
   const cs = [...S.creators].sort((a, b) => (!!b.live_job - !!a.live_job) || (liveOn(b).length - liveOn(a).length) || a.name.localeCompare(b.name));
-  if (!cs.length) return `<div class="empty"><img src="/brand/favicon.svg" alt=""><b>No streamers yet</b>Find one and PeakCut clips them every time they go live.
+  if (!cs.length) return `<div class="empty"><img src="/brand/favicon.svg" alt=""><b>No streamers yet</b>Find one and RiviZone Clipped clips them every time they go live.
     <button class="btn primary" style="margin-top:12px" data-act="go" data-v="discover" data-t="find">${ic("search")}Find streamers</button></div>`;
   const n = cs.length;
   return `<div class="mc-top"><b>${n} streamer${n === 1 ? "" : "s"}</b><button class="btn sm" data-act="newcreator">${ic("plus")}Add by link</button></div>
@@ -3251,7 +3250,7 @@ function drawHomeLive() {
     <section class="hl"><div class="dz-head"><div><h3>Famous streamers</h3><p>Save one and it's clipped when they go live.</p></div>
       <button class="btn sm" data-act="go" data-v="discover">${ic("search")}Find any streamer</button></div><div class="hl-fam"></div></section>`;
   const ready = Array.isArray(S.dz.fam) || Array.isArray(S.dz.live), live = ready ? dzTrending() : [];
-  put(box.querySelector(".hl-sk"), !ready ? `<div class="dz-sk fp-sk"></div>` : live.length ? "" : `<div class="dz-empty">Nobody big is live right now. Save a streamer below and PeakCut clips them the moment they go live.</div>`);
+  put(box.querySelector(".hl-sk"), !ready ? `<div class="dz-sk fp-sk"></div>` : live.length ? "" : `<div class="dz-empty">Nobody big is live right now. Save a streamer below and RiviZone Clipped clips them the moment they go live.</div>`);
   dzFill($("#fp_home"), live);
   put(box.querySelector(".hl-fam"), !ready ? dzSk(5, "fc-grid") : `<div class="fc-grid">${dzOffline().slice(0, 10).map(dzFamCard).join("")}</div>`);
 }
@@ -3833,7 +3832,7 @@ async function lookUp(u) {
     if (e instanceof TypeError) {           // the request itself dropped (network blip): try once more quietly
       await new Promise(r => setTimeout(r, 800));
       try { return await api("/api/preview?url=" + encodeURIComponent(u)); }
-      catch (e2) { throw new Error(e2 instanceof TypeError ? "Couldn't reach PeakCut to check that link. Check your connection and paste it again." : e2.message); }
+      catch (e2) { throw new Error(e2 instanceof TypeError ? "Couldn't reach RiviZone Clipped to check that link. Check your connection and paste it again." : e2.message); }
     }
     throw e;
   }
@@ -4545,13 +4544,13 @@ function campStartDlg(c, e) {
     <h3>Clip from</h3><div class="st-opts">
       ${c.channel ? opt("live", rec ? `${esc(c.name)} is already being recorded` : live ? `Record ${esc(c.name)}'s live stream now` : `${esc(c.name)} isn't live right now`,
         rec ? "That recording keeps the campaign it started with. Clip a video below, or stop it and start again." : live ? `Clips are cut while the stream runs, up to ${r.live_per_hour} an hour.` : "Pick the next option to record as soon as they go live.", "", !live || rec) : ""}
-      ${c.channel && !live && !rec ? opt("wait", `Record as soon as ${esc(c.name)} goes live`, c.auto_watch ? "Auto-record is already on. It records this campaign whenever they go live." : "Turns on auto-record: PeakCut checks every few minutes and starts on its own.") : ""}
+      ${c.channel && !live && !rec ? opt("wait", `Record as soon as ${esc(c.name)} goes live`, c.auto_watch ? "Auto-record is already on. It records this campaign whenever they go live." : "Turns on auto-record: RiviZone Clipped checks every few minutes and starts on its own.") : ""}
       ${opt("link", "Clip a video", "A past stream or a video from YouTube, Twitch or Kick.", `<input class="st-url" id="st_url" type="url" placeholder="Paste the video link" autocomplete="off" aria-label="Video link">`)}</div>
     <h3>What you'll get <button type="button" class="st-change" data-act="campgorules" data-key="${esc(e.key)}">Change</button></h3>
     <div class="st-sum"><span>${r.min_len}–${r.max_len} s clips</span><span>Up to ${r.max_clips} a video</span><span>Score ${r.min_score}+</span>
 <span>${pos}</span>${e.overlay_text ? `<span>“${esc(e.overlay_text)}”</span>` : ""}${e.hashtags.length ? `<span>${esc(e.hashtags.slice(0, 4).map(t => "#" + t).join(" "))}</span>` : ""}</div>
     ${r.focus ? `<p class="st-focus">Looking for: ${esc(r.focus)}</p>` : ""}
-    <h3>Then</h3><ol class="st-next"><li>PeakCut listens to the stream or video and picks the moments that fit these rules.</li>
+    <h3>Then</h3><ol class="st-next"><li>RiviZone Clipped listens to the stream or video and picks the moments that fit these rules.</li>
       <li>Each clip gets a heading, captions, and this campaign's logo, text and hashtags.</li>
       <li>Clips appear on ${esc(c.name)}'s Clips page in this campaign's colour. ${c.autopost ? "Clips scoring high enough post themselves to your accounts." : "Check them, download or post them."}</li>
       ${e.id ? `<li>Submit your posted links on Content Rewards to get paid.</li>` : ""}</ol>
@@ -4583,7 +4582,7 @@ function campFlow(c, e) {
     ["money", "Pick", "A brand pays you for every 1,000 views your clips get.", one ? "Picked" : all.length ? `${all.length} picked` : "", one || all.length > 0],
     ["user", "Add to streamer", "Its logo, text and hashtags go on that streamer's clips.", one ? `For ${c.name}` : all.length ? "Added" : "", one || all.length > 0],
     ["check", "Set it up", "Add its logo and hashtags, then save.", one ? (e.ready === false ? "" : "Ready") : all.some(({y}) => y.ready !== false) ? "Ready" : "", one ? e.ready !== false : all.some(({y}) => y.ready !== false)],
-    ["scissors", "Make clips", "From a live stream or a video. PeakCut picks the best moments.", tot.made ? `${tot.made} made` : "", tot.made > 0],
+    ["scissors", "Make clips", "From a live stream or a video. RiviZone Clipped picks the best moments.", tot.made ? `${tot.made} made` : "", tot.made > 0],
     ["cal", "Post", "Plan when each clip goes out on YouTube, Instagram and TikTok.", tot.posted ? `${tot.posted} posted` : tot.planned ? `${tot.planned} planned` : "", tot.posted > 0],
 ];
   const next = steps.findIndex(x => !x[4]);
@@ -4987,11 +4986,11 @@ const schLocalCopy = /^(localhost|127\.0\.0\.1|\[::1\])$|\.(local|test|localhost
 function schWhy(p) {
   const e = (p.error || "").toLowerCase(), pl = APPS_BAR[p.platform]?.[0] || "The platform";
   if (/token|oauth|expired|unauthori|permission|401|403|reconnect|session/.test(e))
-    return [`${pl} needs you to sign in again`, `PeakCut lost access to ${p.account_name}. This happens when the password changes or the access runs out. Reconnect the account, then retry.`, "reconnect"];
+    return [`${pl} needs you to sign in again`, `RiviZone Clipped lost access to ${p.account_name}. This happens when the password changes or the access runs out. Reconnect the account, then retry.`, "reconnect"];
   if (/uploadlimitexceeded|daily upload limit/.test(e))
     return ["YouTube's daily upload limit was reached", "YouTube only lets a channel upload so many videos a day. It will try again tomorrow morning on its own, or move it to another day.", "move"];
   if (/2207076|media upload has failed|rejected the video|2207026|2207/.test(e))
-    return schLocalCopy ? ["Instagram couldn't download the video", "Instagram fetches the video from a web address. This copy of PeakCut runs on your own computer, which Instagram can't reach. On a server with a public https address this works. Retry to try sending the file directly instead.", "retry"]
+    return schLocalCopy ? ["Instagram couldn't download the video", "Instagram fetches the video from a web address. This copy of RiviZone Clipped runs on your own computer, which Instagram can't reach. On a server with a public https address this works. Retry to try sending the file directly instead.", "retry"]
       : ["Instagram couldn't take this video", "Usually a short problem on Instagram's side. Retry in a minute. If it fails again, open the clip and make it again.", "retry"];
   if (/too long/.test(e)) return [`${pl} was slow to process the video`, `${pl} didn't finish in time. Retrying almost always works.`, "retry"];
   if (/quota|rate|429|too many/.test(e)) return [`${pl} asked us to slow down`, "Too many uploads in a short time. Move this post an hour later, or retry in a few minutes.", "move"];
@@ -5684,7 +5683,7 @@ function tplCtl() {
         ${range("cam_style.r", "Rounded corners", 0, 50, E.look.cam_style.r, v => Number(v) >= 50 ? "Round" : Number(v) ? v + "%" : "None")}
         ${range("cam_style.bw", "Border", 0, 24, E.look.cam_style.bw, v => v ? v + " px" : "None")}
         ${E.look.cam_style.bw ? colors("cam_style.bc", "Border colour") : ""}`
-        : `<p class="tpe-note">Put the streamer's camera in the clip. PeakCut finds it in their stream by itself.</p><button type="button" class="btn" data-act="tplcam" data-k="top">${ic("plus")}Add streamer cam</button>`}
+        : `<p class="tpe-note">Put the streamer's camera in the clip. RiviZone Clipped finds it in their stream by itself.</p><button type="button" class="btn" data-act="tplcam" data-k="top">${ic("plus")}Add streamer cam</button>`}
         ${m ? `<p class="tpe-note tpe-gap">Where's the cam in the stream?</p>
         <div class="seg"><button type="button" data-act="tplcsrc" data-k="ai" aria-pressed="${!E.look.cam_src}">AI picks it</button><button type="button" data-act="tplcsrc" data-k="draw" aria-pressed="${!!E.look.cam_src}">Draw it</button></div>
         ${E.look.cam_src ? srcPic("cam", E.look.cam_src, "Cam") : aiPic()}` : ""}</div>`}
@@ -5724,7 +5723,7 @@ function camCard(c) {
   const box = b ? `<div class="camf-box" style="left:${pct(b.x)}%;top:${pct(b.y)}%;width:${pct(b.w)}%;height:${pct(b.h)}%"><b>Cam</b>${RS}</div>` : "";
   return `<input type="hidden" data-k="cam" data-json="1" value="${esc(JSON.stringify(b || null))}">
     <div class="camf"><div class="camf-pic"><img src="/api/creators/${encodeURIComponent(c.id)}/cam-frame.jpg?v=${S.camV || 0}" alt="" onerror="this.closest('.camf').classList.add('none')"><span class="camf-empty">${ic("video")}Clip a video or a live stream of ${esc(c.name)} first</span>${box}</div>
-      <div class="camf-side"><p class="tpe-note">${b ? `${c.cam_auto ? "Found by PeakCut. " : ""}Drag the box onto their camera, pull its corner to fit it.` : c.cam_none ? "No separate camera was found in their stream." : "Found by itself on the first clip made with a style that has a streamer cam."}</p>
+      <div class="camf-side"><p class="tpe-note">${b ? `${c.cam_auto ? "Found by RiviZone Clipped. " : ""}Drag the box onto their camera, pull its corner to fit it.` : c.cam_none ? "No separate camera was found in their stream." : "Found by itself on the first clip made with a style that has a streamer cam."}</p>
         <div class="tpe-cam"><button type="button" class="btn sm" data-act="camfind">${ic("search")}${b ? "Find it again" : "Find it now"}</button>
         ${b ? `<button type="button" class="btn sm ghost" data-act="camnone">No cam</button>` : `<button type="button" class="btn sm ghost" data-act="camset">Set it by hand</button>`}</div></div></div>`;
 }
@@ -5911,10 +5910,10 @@ const setTabs = () => [
   ...(S.status.accounts === false ? [] : [["profile", "Profile", "user", "Your name, email and how you sign in"],
                                           ["security", "Security", "lock", "Password and signing out"]]),
   ["apps", "Connected apps", "plug", "Where your clips get posted"],
-  ...(S.status.user?.is_admin ? [["speech", "Speech models", "chat", "The languages PeakCut can hear"],
+  ...(S.status.user?.is_admin ? [["speech", "Speech models", "chat", "The languages RiviZone Clipped can hear"],
                                  ["storage", "Storage", "folder", "Where videos and clips are kept"],
                                  ["updates", "Updates", "up", "Get new versions"]] : []),
-  ...(S.status.user?.is_admin && S.status.accounts === false ? [["app", "App", "plug", "Open PeakCut from an icon"]] : [])];
+  ...(S.status.user?.is_admin && S.status.accounts === false ? [["app", "App", "plug", "Open RiviZone Clipped from an icon"]] : [])];
 async function drawSettings() {
   const box = $("#sform"); if (!box) return;
   const tab = S.stab || setTabs()[0][0], me = S.status.user;
@@ -5924,23 +5923,23 @@ async function drawSettings() {
   const body = $("#setbody");
   try {
     if (tab === "app") {
-      body.innerHTML = `<section class="set-sec"><h2>PeakCut as an app</h2><p class="help">Put a PeakCut icon on your desktop and in the Start menu. Clicking it starts PeakCut and opens it in its own window, so you never have to run a command again.</p>
-        <div class="row" style="margin:14px 0"><img src="/brand/peakcut.ico" alt="" width="40" height="40"><button class="btn primary" data-act="mkicon">${ic("down")}Create the PeakCut icon</button></div>
-        <p class="help">To keep it on the Windows taskbar: open the Start menu, type PeakCut, right-click it and choose <b>Pin to taskbar</b>. If you move the PeakCut folder, create the icon again.</p>
-        <h2 style="margin-top:28px">Close PeakCut</h2><p class="help">Opened from the icon, PeakCut runs quietly in the background. Close it here.</p>
-        <div class="row" style="margin-top:12px"><button class="btn" data-act="quitapp">Close PeakCut</button></div></section>`;
+      body.innerHTML = `<section class="set-sec"><h2>RiviZone Clipped as an app</h2><p class="help">Put a RiviZone Clipped icon on your desktop and in the Start menu. Clicking it starts RiviZone Clipped and opens it in its own window, so you never have to run a command again.</p>
+        <div class="row" style="margin:14px 0"><img src="/brand/peakcut.ico" alt="" width="40" height="40"><button class="btn primary" data-act="mkicon">${ic("down")}Create the RiviZone Clipped icon</button></div>
+        <p class="help">To keep it on the Windows taskbar: open the Start menu, type RiviZone Clipped, right-click it and choose <b>Pin to taskbar</b>. If you move the RiviZone Clipped folder, create the icon again.</p>
+        <h2 style="margin-top:28px">Close RiviZone Clipped</h2><p class="help">Opened from the icon, RiviZone Clipped runs quietly in the background. Close it here.</p>
+        <div class="row" style="margin-top:12px"><button class="btn" data-act="quitapp">Close RiviZone Clipped</button></div></section>`;
     }
     if (tab === "updates") {
       const u = await api("/api/update");
-      body.innerHTML = `<section class="set-sec"><h2>Updates</h2><p class="help">PeakCut looks for a new version on GitHub every minute. Updating keeps your settings, keys, videos and clips.</p>
+      body.innerHTML = `<section class="set-sec"><h2>Updates</h2><p class="help">RiviZone Clipped looks for a new version on GitHub every minute. Updating keeps your settings, keys, videos and clips.</p>
         <dl class="kv"><div><dt>This version</dt><dd>${esc(u.version || "unknown")}</dd></div><div><dt>Newer version</dt><dd>${u.found ? `<span class="pill warn">Available</span>` : `<span class="pill ok">${ic("check")}You're up to date</span>`}</dd></div></dl>
         ${u.found && u.can ? `<div class="row" style="margin:14px 0"><button class="btn primary" data-act="updnow">Update now</button></div>` : ""}
         <label class="sw" style="margin-top:16px"><input type="checkbox" id="upd_auto" ${u.auto ? "checked" : ""} ${u.can || u.auto ? "" : "disabled"}>Update automatically</label>
-        <p class="help" style="margin-top:8px">${u.can ? "When it's on, a new version is installed by itself while nothing is recording or being made, and PeakCut restarts. Off by default." : esc(u.why)}</p></section>`;
+        <p class="help" style="margin-top:8px">${u.can ? "When it's on, a new version is installed by itself while nothing is recording or being made, and RiviZone Clipped restarts. Off by default." : esc(u.why)}</p></section>`;
     }
     if (tab === "speech") {
       const r = await api("/api/speech");
-      body.innerHTML = `<section class="set-sec"><h2>Speech models</h2><p class="help">PeakCut writes down what is said in a video with a speech model that runs on this computer, one per language. English is always here. Add another language to clip videos spoken in it, then choose that language when adding a video, or on a creator's Setup.</p>
+      body.innerHTML = `<section class="set-sec"><h2>Speech models</h2><p class="help">RiviZone Clipped writes down what is said in a video with a speech model that runs on this computer, one per language. English is always here. Add another language to clip videos spoken in it, then choose that language when adding a video, or on a creator's Setup.</p>
         <div class="speech-list">${r.models.map(m => `<div class="speech-row"><div class="speech-info"><b>${esc(langName(m.lang))}</b><span class="sub">${esc(m.size_mb)} MB · ${esc(m.credit)}</span>
             ${m.state === "downloading" ? `<div class="bar"><i style="width:${m.percent}%"></i></div>` : ""}${m.error && m.state === "missing" ? `<span class="sub" style="color:var(--bad)">The last download failed. Check the internet connection and try again.</span>` : ""}</div>
           <div class="row">${m.state === "ready" ? `<span class="pill ok">${ic("check")}Ready</span>${m.default ? "" : `<button class="btn sm ghost" data-act="speechdel" data-v="${esc(m.lang)}">${ic("trash")}Remove</button>`}`
@@ -5975,16 +5974,16 @@ async function drawSettings() {
       const s = S.stor = await api("/api/storage");
       const usedPct = s.total_gb ? Math.min(100, Math.max(1, 100 * (s.total_gb - s.free_gb) / s.total_gb)) : 0;
       const gb = n => `${Number(n).toLocaleString(undefined, {maximumFractionDigits: 1})} GB`;
-      body.innerHTML = `<section class="set-sec"><h2>Storage</h2><p class="help">Everything PeakCut keeps is in one folder: your videos, clips, recordings, creators and settings. You can open it, back it up, or move it to a drive with more room.</p>
-          ${s.full ? `<div class="note" style="margin:0 0 14px">${ic("warn")}<span><b>This drive is almost full, so PeakCut can't take new videos.</b> ${gb(s.free_gb)} free on ${esc(s.drive)}; it needs at least ${gb(s.min_free_gb)}. Free up space, or move the folder to another drive below.</span></div>` : ""}
-          ${s.pending ? `<div class="note" style="margin:0 0 14px">${ic("clock")}<span><b>The folder changes to ${esc(s.pending)} the next time PeakCut starts.</b> Close PeakCut and start it again. <button class="btn sm ghost" data-act="storcancel">Undo</button></span></div>` : ""}
+      body.innerHTML = `<section class="set-sec"><h2>Storage</h2><p class="help">Everything RiviZone Clipped keeps is in one folder: your videos, clips, recordings, creators and settings. You can open it, back it up, or move it to a drive with more room.</p>
+          ${s.full ? `<div class="note" style="margin:0 0 14px">${ic("warn")}<span><b>This drive is almost full, so RiviZone Clipped can't take new videos.</b> ${gb(s.free_gb)} free on ${esc(s.drive)}; it needs at least ${gb(s.min_free_gb)}. Free up space, or move the folder to another drive below.</span></div>` : ""}
+          ${s.pending ? `<div class="note" style="margin:0 0 14px">${ic("clock")}<span><b>The folder changes to ${esc(s.pending)} the next time RiviZone Clipped starts.</b> Close RiviZone Clipped and start it again. <button class="btn sm ghost" data-act="storcancel">Undo</button></span></div>` : ""}
           <div class="stor-path"><code>${esc(s.path)}</code>${s.local ? `<button class="btn" data-act="storopen">${ic("folder")}Open folder</button>` : ""}</div>
           <div class="stor-bar ${s.full ? "low" : ""}" role="img" aria-label="${Math.round(usedPct)}% of the drive is used"><i style="width:${usedPct}%"></i></div>
-          <div class="stor-nums"><span>PeakCut uses <b>${gb(s.used_gb)}</b></span><span><b>${gb(s.free_gb)}</b> free of ${gb(s.total_gb)} on ${esc(s.drive)}</span></div>
+          <div class="stor-nums"><span>RiviZone Clipped uses <b>${gb(s.used_gb)}</b></span><span><b>${gb(s.free_gb)}</b> free of ${gb(s.total_gb)} on ${esc(s.drive)}</span></div>
           ${s.fixed ? `<p class="sub" style="margin-top:16px">This folder is set with PEAKCUT_DATA in the .env file. Change it there, or remove that line to choose it here.</p>`
-            : S.storOpen ? `<div class="stor-change"><label class="f">New folder<span class="with"><input id="stor_new" placeholder="For example D:\\PeakCut" spellcheck="false" value="${esc(S.storNew || "")}">${s.local ? `<button class="btn" type="button" data-act="storpick">Browse</button>` : ""}</span></label>
+            : S.storOpen ? `<div class="stor-change"><label class="f">New folder<span class="with"><input id="stor_new" placeholder="For example D:\\RiviZone Clipped" spellcheck="false" value="${esc(S.storNew || "")}">${s.local ? `<button class="btn" type="button" data-act="storpick">Browse</button>` : ""}</span></label>
                 <label class="ck"><input type="checkbox" id="stor_move" checked>Move everything that is in the current folder there too</label>
-                <p class="sub">The change happens the next time PeakCut starts, so nothing is moved while a video is being made.</p>
+                <p class="sub">The change happens the next time RiviZone Clipped starts, so nothing is moved while a video is being made.</p>
                 <div class="row"><button class="btn primary" data-act="storsave">Use this folder</button><button class="btn ghost" data-act="storchange">Cancel</button></div></div>`
             : `<div class="row" style="margin-top:16px"><button class="btn" data-act="storchange">Change folder</button></div>`}</section>`;
     }
@@ -6025,7 +6024,7 @@ async function drawSettings() {
             <p class="sub">To let people connect ${name}, register this server once with <a href="${g[0]}" target="_blank" rel="noopener">${g[1]}</a>. It takes about five minutes.</p>
             <ol>${g[2].map(x => `<li>${x}</li>`).join("")}</ol>
             <div class="copyrow"><code>${esc(st.redirect)}</code><button class="btn sm" data-act="copytext" data-t="${esc(st.redirect)}">${ic("copy")}Copy</button></div>
-            ${!st.https && pf !== "youtube" ? `<p class="warnline">${name} only accepts https addresses. Put PeakCut on a domain with https (or a tunnel) and set PEAKCUT_PUBLIC_URL to it first.</p>` : ""}
+            ${!st.https && pf !== "youtube" ? `<p class="warnline">${name} only accepts https addresses. Put RiviZone Clipped on a domain with https (or a tunnel) and set PEAKCUT_PUBLIC_URL to it first.</p>` : ""}
             <div class="fields"><label class="f">${esc(st.id_label)}<input id="app_id" placeholder="${st.ready ? "Saved: " + esc(st.id_hint) + ". Paste a new one to replace it" : ""}" autocomplete="off" spellcheck="false"></label>
               <label class="f">${esc(st.secret_label)}<input id="app_secret" type="password" placeholder="${st.ready ? "Saved. Paste a new one to replace it" : ""}" autocomplete="off"></label>
               <label class="sw span"><input type="checkbox" id="app_open" ${st.open ? "checked" : ""}><span>Open to all users<small>Leave off until ${esc(name)} has approved the app: until then only you see Connect, and only accounts added as testers can sign in.</small></span></label>
@@ -6035,7 +6034,7 @@ async function drawSettings() {
         return `<div class="appcard"><div class="apphead"><span class="applogo">${logo}</span>
           <div class="apptx"><b>${name}${accs.length ? `<span class="appn">${accs.length} connected</span>` : ""}</b><span>${desc}</span></div><div class="appact">${act}</div></div>${listOf(accs)}${panel}</div>`;
       };
-      body.innerHTML = `<section class="set-sec"><h2>Connected apps</h2>${postSoon() ? soonBox() : ""}<p class="help"${postSoon() ? " hidden" : ""}>Connect the accounts PeakCut posts clips to: press Connect, sign in on the platform's own page, and you're back here. PeakCut never sees your passwords. Then pick which accounts each streamer posts to, in that creator's Setup.</p>
+      body.innerHTML = `<section class="set-sec"><h2>Connected apps</h2>${postSoon() ? soonBox() : ""}<p class="help"${postSoon() ? " hidden" : ""}>Connect the accounts RiviZone Clipped posts clips to: press Connect, sign in on the platform's own page, and you're back here. RiviZone Clipped never sees your passwords. Then pick which accounts each streamer posts to, in that creator's Setup.</p>
         <div class="apps">
           ${card("youtube", "YouTube", yt, "#FF0000", "Post clips to your channel as Shorts.")}
           ${card("instagram", "Instagram", ig, "linear-gradient(45deg,#F58529,#DD2A7B,#8134AF)", "Post clips as Reels. Needs a Creator or Business account.")}
@@ -6279,7 +6278,7 @@ document.addEventListener("change", async e => {
   if (t.id === "upd_auto") {
     try {
       const st = await send("/api/update/auto", {on: t.checked}, "PUT");
-      toast(t.checked ? "PeakCut will update by itself." : "Automatic updates are off.", "ok");
+      toast(t.checked ? "RiviZone Clipped will update by itself." : "Automatic updates are off.", "ok");
       if (t.checked && (await api("/api/update")).found && st.can) updWatch();      // one is waiting: it starts now
     }
     catch (err) { t.checked = !t.checked; toast(err.message, "bad"); }
@@ -6315,7 +6314,7 @@ document.addEventListener("click", async e => {
       if (S.tplEdit) { tplDraftClear(); S.tplEdit = null; }
       return go(d.v, d.t || d.tab); }
     if (a === "airemove") {
-      if (!await ask("Remove your AI key?", "PeakCut can't make clips or record until you add a key again.", "Remove", true)) return;
+      if (!await ask("Remove your AI key?", "RiviZone Clipped can't make clips or record until you add a key again.", "Remove", true)) return;
       b.disabled = true;
       await api("/api/ai/key", {method: "DELETE"});
       S.status = await api("/api/status"); drawShell(); await drawAiKey(); loadUsage();
@@ -6663,14 +6662,14 @@ document.addEventListener("click", async e => {
     if (a === "updseen") { try { localStorage.setItem("peakcut_updated_seen", S.status.updated?.version || ""); } catch {} return drawShell(); }
     if (a === "mkicon") {
       b.disabled = true;
-      try { const r = await send("/api/app/shortcut", {}); toast("The PeakCut icon is made: " + r.made[0], "ok"); }
+      try { const r = await send("/api/app/shortcut", {}); toast("The RiviZone Clipped icon is made: " + r.made[0], "ok"); }
       finally { b.disabled = false; }
       return;
     }
     if (a === "quitapp") {
-      if (!await ask("Close PeakCut?", "It stops running until you open it again from its icon. Scheduled posts and auto-recording wait until then.", "Close PeakCut", true)) return;
+      if (!await ask("Close RiviZone Clipped?", "It stops running until you open it again from its icon. Scheduled posts and auto-recording wait until then.", "Close RiviZone Clipped", true)) return;
       await send("/api/app/quit", {});
-      document.body.innerHTML = `<div class="updcard"><div class="updbox"><h2>PeakCut is closed</h2><p>Click the PeakCut icon to open it again. You can close this window.</p></div></div>`;
+      document.body.innerHTML = `<div class="updcard"><div class="updbox"><h2>RiviZone Clipped is closed</h2><p>Click the RiviZone Clipped icon to open it again. You can close this window.</p></div></div>`;
       return;
     }
     if (a === "updhow") return updateHow();
@@ -6690,7 +6689,7 @@ document.addEventListener("click", async e => {
     }
     if (a === "storsave") {
       const s = await send("/api/storage", {path: $("#stor_new").value, move: $("#stor_move").checked}, "PUT");
-      S.storOpen = false; toast("Saved. Close PeakCut and start it again to switch to the new folder.", "ok"); return drawSettings();
+      S.storOpen = false; toast("Saved. Close RiviZone Clipped and start it again to switch to the new folder.", "ok"); return drawSettings();
     }
     if (a === "storcancel") { await send("/api/storage", {cancel: true}, "PUT"); toast("Kept the current folder", "ok"); return drawSettings(); }
     if (a === "appsetup") { S.setupOpen = d.p && S.setupOpen !== d.p ? d.p : ""; return drawSettings(); }

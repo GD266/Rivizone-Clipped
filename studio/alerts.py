@@ -46,7 +46,7 @@ def notify(text: str, kind: str = "live", link: str = ""):
     except Exception:  # noqa: BLE001
         pass
     if configured():
-        threading.Thread(target=ctx.bind(send), args=("PeakCut: " + text,), daemon=True).start()
+        threading.Thread(target=ctx.bind(send), args=("RiviZone Clipped: " + text,), daemon=True).start()
 
 
 def digest_loop(make_summary):
@@ -100,7 +100,7 @@ def admins(key: str, title: str, body: str = "", link: str = "/admin", every: fl
             for uid, email in rows:
                 notices.add(uid, "alert", title, body, link)
                 if email:
-                    mailer.send(email, "PeakCut: " + title, title, body, "Open PeakCut", config.PUBLIC_URL + link,
+                    mailer.send(email, "RiviZone Clipped: " + title, title, body, "Open RiviZone Clipped", config.PUBLIC_URL + link,
                                 "This alert is sent at most once every half hour while the problem lasts.")
         except Exception:  # noqa: BLE001 - an alert must never break the work that raised it
             pass

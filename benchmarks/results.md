@@ -1,0 +1,333 @@
+# RiviZone Performance Baseline
+
+Generated: 2026-12-16 16:28:37 UTC
+
+## Summary
+
+- **startup_time**: PASS
+- **speech_model_load**: PASS
+- **transcription_time**: PASS
+- **ffmpeg_render_time**: PASS
+- **end2end_processing**: PASS
+- **concurrency_jobs**: PASS
+
+## Details
+### startup_time
+- Started: 2026-12-16T16:24:17Z
+- Passed: True
+- Hardware:
+  - platform: Windows-11-10.0.26300-SP0
+  - system: Windows
+  - machine: AMD64
+  - processor: Intel64 Family 6 Model 140 Stepping 1, GenuineIntel
+  - python: 3.12.10
+  - cpu_count: 4
+  - ram_total_bytes: 8311832576
+  - ram_available_bytes: 742195200
+- Config:
+  - PEAKCUT_DATA: E:\WorkSpace\AI Clipping\Rivizone Clipped\data
+  - PEAKCUT_PORT: 8765
+  - PEAKCUT_ASR_MODEL: sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8
+  - PEAKCUT_ASR_MODEL_AR: sherpa-onnx-nemo-fastconformer-ar-int8
+  - JOB_WORKERS: 2
+  - LIVE_RENDER_WORKERS: 1
+  - MAX_ACTIVE_JOBS_PER_USER: 5
+  - MAX_LIVE_TOTAL: 8
+  - OUT_W: 1080
+  - OUT_H: 1920
+  - OUT_FPS: 30
+  - MAX_SOURCE_HEIGHT: 1080
+  - KEEP_SOURCE: True
+  - TIDY: False
+  - SKIP_STATIC: False
+  - AI_PROVIDER: nvidia
+  - MIN_FREE_RAM_GB: None
+  - BUSY_CPU: None
+- ffmpeg:
+  - ffmpeg_path: C:\Users\prana\AppData\Local\Microsoft\WinGet\Links\ffmpeg.EXE
+  - version: ffmpeg version 9.0.2-full_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers
+  - has_libass: True
+  - has_libx264: True
+  - has_h264_qsv: True
+  - has_nvenc: True
+- Metrics:
+  - startup_wall_seconds: 5.257
+  - healthz_ok: True
+  - healthz_rss_mb: 14.89
+  - port: 8901
+  - data_folder: C:\Users\prana\AppData\Local\Temp\rvz-bench-startup-whcvf5e2
+- Notes:
+  - RSS sampled in the benchmark process, not the server process; it reflects the host's Python overhead at healthz time.
+  - matches existing test-suite environment (no key, no model download)
+
+### speech_model_load
+- Started: 2026-12-16T16:24:24Z
+- Passed: True
+- Hardware:
+  - platform: Windows-11-10.0.26300-SP0
+  - system: Windows
+  - machine: AMD64
+  - processor: Intel64 Family 6 Model 140 Stepping 1, GenuineIntel
+  - python: 3.12.10
+  - cpu_count: 4
+  - ram_total_bytes: 8311832576
+  - ram_available_bytes: 763334656
+- Config:
+  - PEAKCUT_DATA: E:\WorkSpace\AI Clipping\Rivizone Clipped\data
+  - PEAKCUT_PORT: 8765
+  - PEAKCUT_ASR_MODEL: sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8
+  - PEAKCUT_ASR_MODEL_AR: sherpa-onnx-nemo-fastconformer-ar-int8
+  - JOB_WORKERS: 2
+  - LIVE_RENDER_WORKERS: 1
+  - MAX_ACTIVE_JOBS_PER_USER: 5
+  - MAX_LIVE_TOTAL: 8
+  - OUT_W: 1080
+  - OUT_H: 1920
+  - OUT_FPS: 30
+  - MAX_SOURCE_HEIGHT: 1080
+  - KEEP_SOURCE: True
+  - TIDY: False
+  - SKIP_STATIC: False
+  - AI_PROVIDER: nvidia
+  - MIN_FREE_RAM_GB: None
+  - BUSY_CPU: None
+- ffmpeg:
+  - ffmpeg_path: C:\Users\prana\AppData\Local\Microsoft\WinGet\Links\ffmpeg.EXE
+  - version: ffmpeg version 9.0.2-full_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers
+  - has_libass: True
+  - has_libx264: True
+  - has_h264_qsv: True
+  - has_nvenc: True
+- Metrics:
+  - model_name: sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8
+  - model_dir: E:\WorkSpace\AI Clipping\Rivizone Clipped\data\models\sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8
+  - real_model_ready: True
+  - model_stand_in: False
+  - download_attempted: False
+  - download_succeeded: False
+  - load_wall_seconds: 15.6463
+  - rss_before_mb: 118.48
+  - rss_after_mb: 797.46
+  - rss_delta_mb: 678.99
+- Notes:
+  - RSS delta is this benchmark process only; the server process would show its own baseline plus the model.
+
+### transcription_time
+- Started: 2026-12-16T16:24:42Z
+- Passed: True
+- Hardware:
+  - platform: Windows-11-10.0.26300-SP0
+  - system: Windows
+  - machine: AMD64
+  - processor: Intel64 Family 6 Model 140 Stepping 1, GenuineIntel
+  - python: 3.12.10
+  - cpu_count: 4
+  - ram_total_bytes: 8311832576
+  - ram_available_bytes: 971513856
+- Config:
+  - PEAKCUT_DATA: E:\WorkSpace\AI Clipping\Rivizone Clipped\data
+  - PEAKCUT_PORT: 8765
+  - PEAKCUT_ASR_MODEL: sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8
+  - PEAKCUT_ASR_MODEL_AR: sherpa-onnx-nemo-fastconformer-ar-int8
+  - JOB_WORKERS: 2
+  - LIVE_RENDER_WORKERS: 1
+  - MAX_ACTIVE_JOBS_PER_USER: 5
+  - MAX_LIVE_TOTAL: 8
+  - OUT_W: 1080
+  - OUT_H: 1920
+  - OUT_FPS: 30
+  - MAX_SOURCE_HEIGHT: 1080
+  - KEEP_SOURCE: True
+  - TIDY: False
+  - SKIP_STATIC: False
+  - AI_PROVIDER: nvidia
+  - MIN_FREE_RAM_GB: None
+  - BUSY_CPU: None
+- ffmpeg:
+  - ffmpeg_path: C:\Users\prana\AppData\Local\Microsoft\WinGet\Links\ffmpeg.EXE
+  - version: ffmpeg version 9.0.2-full_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers
+  - has_libass: True
+  - has_libx264: True
+  - has_h264_qsv: True
+  - has_nvenc: True
+- Metrics:
+  - audio_duration_s: 30.0
+  - audio_sample_rate: 16000
+  - audio_type: synthetic-speech-like
+  - audio_is_real_speech: False
+  - model_name: sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8
+  - model_stand_in: False
+  - load_wall_seconds: 12.8556
+  - transcribe_wall_seconds: 38.7414
+  - real_time_factor: 0.774
+  - process_cpu_percent: 48.1
+  - system_cpu_percent: None
+  - word_count: 0
+  - transcription_accuracy: None
+  - accuracy_note: Synthetic audio is not recognizable speech; accuracy not measured.
+  - rss_before_mb: 799.45
+  - rss_after_mb: 1735.82
+  - rss_delta_mb: 936.38
+  - peak_tree_mb: 1736.97
+  - min_ram_available_mb: 108.31
+- Notes:
+  - RSS delta and CPU are this benchmark process only; real_time_factor = audio seconds divided by wall seconds.
+  - SYNTHETIC AUDIO: no real English speech recording is available locally and no network is used for benchmarking. The input is a synthetic speech-like waveform. Word count is 0 and accuracy is not measured; do not use this result for transcription quality claims.
+
+### ffmpeg_render_time
+- Started: 2026-12-16T16:25:40Z
+- Passed: True
+- Hardware:
+  - platform: Windows-11-10.0.26300-SP0
+  - system: Windows
+  - machine: AMD64
+  - processor: Intel64 Family 6 Model 140 Stepping 1, GenuineIntel
+  - python: 3.12.10
+  - cpu_count: 4
+  - ram_total_bytes: 8311832576
+  - ram_available_bytes: 1757691904
+- Config:
+  - PEAKCUT_DATA: E:\WorkSpace\AI Clipping\Rivizone Clipped\data
+  - PEAKCUT_PORT: 8765
+  - PEAKCUT_ASR_MODEL: sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8
+  - PEAKCUT_ASR_MODEL_AR: sherpa-onnx-nemo-fastconformer-ar-int8
+  - JOB_WORKERS: 2
+  - LIVE_RENDER_WORKERS: 1
+  - MAX_ACTIVE_JOBS_PER_USER: 5
+  - MAX_LIVE_TOTAL: 8
+  - OUT_W: 1080
+  - OUT_H: 1920
+  - OUT_FPS: 30
+  - MAX_SOURCE_HEIGHT: 1080
+  - KEEP_SOURCE: True
+  - TIDY: False
+  - SKIP_STATIC: False
+  - AI_PROVIDER: nvidia
+  - MIN_FREE_RAM_GB: None
+  - BUSY_CPU: None
+- ffmpeg:
+  - ffmpeg_path: C:\Users\prana\AppData\Local\Microsoft\WinGet\Links\ffmpeg.EXE
+  - version: ffmpeg version 9.0.2-full_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers
+  - has_libass: True
+  - has_libx264: True
+  - has_h264_qsv: True
+  - has_nvenc: True
+- Metrics:
+  - source_duration_s: 10.0
+  - clip_duration_s: 6.0
+  - source_size: 640x360@15fps
+  - output_size: 1080x1920@30fps
+  - default_encoder: libx264 (untried)
+  - qsv_init_note: QSV not yet tried in this process
+  - qsv_available: True
+  - runs_per_encoder: 3
+  - renders: [{'encoder_forced': 'h264_qsv', 'qsv_available': True, 'qsv_init_failed': False, 'runs': [{'encoder_forced': 'h264_qsv', 'encoder_actual': 'h264_qsv', 'qsv_failed': False, 'wall_seconds': 11.7601, 'process_cpu_percent': 2.2, 'system_cpu_percent': None, 'rss_before_mb': 140.08, 'rss_after_mb': 140.09, 'peak_tree_mb': 140.27, 'min_ram_available_mb': 1389.18, 'output_file': 'clip01_h264_qsv_run0.mp4', 'output_bytes': 1622890}, {'encoder_forced': 'h264_qsv', 'encoder_actual': 'h264_qsv', 'qsv_failed': False, 'wall_seconds': 11.9437, 'process_cpu_percent': 2.5, 'system_cpu_percent': None, 'rss_before_mb': 140.07, 'rss_after_mb': 140.16, 'peak_tree_mb': 140.27, 'min_ram_available_mb': 1438.67, 'output_file': 'clip01_h264_qsv_run1.mp4', 'output_bytes': 1622890}, {'encoder_forced': 'h264_qsv', 'encoder_actual': 'h264_qsv', 'qsv_failed': False, 'wall_seconds': 12.2805, 'process_cpu_percent': 2.1, 'system_cpu_percent': None, 'rss_before_mb': 140.08, 'rss_after_mb': 140.09, 'peak_tree_mb': 140.28, 'min_ram_available_mb': 1424.78, 'output_file': 'clip01_h264_qsv_run2.mp4', 'output_bytes': 1622890}], 'avg_wall_seconds': 11.9948, 'actual_encoders_used': ['h264_qsv']}, {'encoder_forced': 'libx264', 'qsv_available': None, 'qsv_init_failed': False, 'runs': [{'encoder_forced': 'libx264', 'encoder_actual': 'libx264', 'qsv_failed': False, 'wall_seconds': 11.3219, 'process_cpu_percent': 2.1, 'system_cpu_percent': None, 'rss_before_mb': 140.08, 'rss_after_mb': 140.08, 'peak_tree_mb': 140.27, 'min_ram_available_mb': 1292.93, 'output_file': 'clip01_libx264_run0.mp4', 'output_bytes': 1301367}, {'encoder_forced': 'libx264', 'encoder_actual': 'libx264', 'qsv_failed': False, 'wall_seconds': 13.7044, 'process_cpu_percent': 1.7, 'system_cpu_percent': None, 'rss_before_mb': 139.98, 'rss_after_mb': 140.02, 'peak_tree_mb': 140.11, 'min_ram_available_mb': 1275.05, 'output_file': 'clip01_libx264_run1.mp4', 'output_bytes': 1301367}, {'encoder_forced': 'libx264', 'encoder_actual': 'libx264', 'qsv_failed': False, 'wall_seconds': 18.7011, 'process_cpu_percent': 1.7, 'system_cpu_percent': None, 'rss_before_mb': 139.98, 'rss_after_mb': 140.08, 'peak_tree_mb': 140.16, 'min_ram_available_mb': 1195.87, 'output_file': 'clip01_libx264_run2.mp4', 'output_bytes': 1301367}], 'avg_wall_seconds': 14.5758, 'actual_encoders_used': ['libx264']}]
+- Notes:
+  - RSS/CPU are this benchmark process only; peak tree memory and min available RAM are captured via continuous background sampling. QSV availability is determined by actually attempting a QSV render: if QSV initialization fails, QSV results are reported as null and libx264 timing is reported instead. _qsv_ok is patched per render to force the intended encoder path; the actual encoder used is recorded from post-render _qsv_ok state. Never reports QSV timing when the actual encoder was libx264.
+
+### end2end_processing
+- Started: 2026-12-16T16:27:25Z
+- Passed: True
+- Hardware:
+  - platform: Windows-11-10.0.26300-SP0
+  - system: Windows
+  - machine: AMD64
+  - processor: Intel64 Family 6 Model 140 Stepping 1, GenuineIntel
+  - python: 3.12.10
+  - cpu_count: 4
+  - ram_total_bytes: 8311832576
+  - ram_available_bytes: 1603674112
+- Config:
+  - PEAKCUT_DATA: E:\WorkSpace\AI Clipping\Rivizone Clipped\data
+  - PEAKCUT_PORT: 8765
+  - PEAKCUT_ASR_MODEL: sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8
+  - PEAKCUT_ASR_MODEL_AR: sherpa-onnx-nemo-fastconformer-ar-int8
+  - JOB_WORKERS: 2
+  - LIVE_RENDER_WORKERS: 1
+  - MAX_ACTIVE_JOBS_PER_USER: 5
+  - MAX_LIVE_TOTAL: 8
+  - OUT_W: 1080
+  - OUT_H: 1920
+  - OUT_FPS: 30
+  - MAX_SOURCE_HEIGHT: 1080
+  - KEEP_SOURCE: True
+  - TIDY: False
+  - SKIP_STATIC: False
+  - AI_PROVIDER: nvidia
+  - MIN_FREE_RAM_GB: None
+  - BUSY_CPU: None
+- ffmpeg:
+  - ffmpeg_path: C:\Users\prana\AppData\Local\Microsoft\WinGet\Links\ffmpeg.EXE
+  - version: ffmpeg version 9.0.2-full_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers
+  - has_libass: True
+  - has_libx264: True
+  - has_h264_qsv: True
+  - has_nvenc: True
+- Metrics:
+  - source_duration_s: 30.0
+  - clip_start_s: 4.0
+  - clip_end_s: 10.0
+  - ai_stubbed: True
+  - transcribe_stubbed: True
+  - model_ensure_wall_seconds: 0.0016
+  - run_job_wall_seconds: 21.9578
+  - total_wall_seconds: 21.9595
+  - process_cpu_percent: 3.5
+  - system_cpu_percent: None
+  - clips_made: 1
+  - job_id: 20261216-215728-222c345602
+  - rss_before_mb: 138.35
+  - rss_peak_mb: 141.7
+  - rss_delta_mb: 3.35
+  - peak_tree_mb: 142.85
+  - min_ram_available_mb: 1068.9
+- Notes:
+  - ask_ai and transcribe.transcribe were stubbed with deterministic stand-ins (no AI key/network/real speech). The rest of the pipeline is the real code path, including rendering.
+  - Peak tree memory and min available RAM captured via continuous background sampling during _run_job.
+
+### concurrency_jobs
+- Started: 2026-12-16T16:27:52Z
+- Passed: True
+- Hardware:
+  - platform: Windows-11-10.0.26300-SP0
+  - system: Windows
+  - machine: AMD64
+  - processor: Intel64 Family 6 Model 140 Stepping 1, GenuineIntel
+  - python: 3.12.10
+  - cpu_count: 4
+  - ram_total_bytes: 8311832576
+  - ram_available_bytes: 1386684416
+- Config:
+  - PEAKCUT_DATA: E:\WorkSpace\AI Clipping\Rivizone Clipped\data
+  - PEAKCUT_PORT: 8765
+  - PEAKCUT_ASR_MODEL: sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8
+  - PEAKCUT_ASR_MODEL_AR: sherpa-onnx-nemo-fastconformer-ar-int8
+  - JOB_WORKERS: 2
+  - LIVE_RENDER_WORKERS: 1
+  - MAX_ACTIVE_JOBS_PER_USER: 5
+  - MAX_LIVE_TOTAL: 8
+  - OUT_W: 1080
+  - OUT_H: 1920
+  - OUT_FPS: 30
+  - MAX_SOURCE_HEIGHT: 1080
+  - KEEP_SOURCE: True
+  - TIDY: False
+  - SKIP_STATIC: False
+  - AI_PROVIDER: nvidia
+  - MIN_FREE_RAM_GB: None
+  - BUSY_CPU: None
+- ffmpeg:
+  - ffmpeg_path: C:\Users\prana\AppData\Local\Microsoft\WinGet\Links\ffmpeg.EXE
+  - version: ffmpeg version 9.0.2-full_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers
+  - has_libass: True
+  - has_libx264: True
+  - has_h264_qsv: True
+  - has_nvenc: True
+- Metrics:
+  - source_duration_s: 30.0
+  - scenarios: [{'name': 'one_job', 'num_jobs': 1, 'individual_job_durations_s': [11.8574], 'aggregate_wall_seconds': 13.5148, 'total_clips_completed': 1, 'aggregate_throughput_clips_per_sec': 0.073993, 'process_cpu_percent': 5.6, 'system_cpu_percent': None, 'peak_tree_mb': 142.93, 'min_ram_available_mb': 1007.73, 'jobs': [{'name': 'a', 'job_id': '20261216-215755-001847af16', 'wall_seconds': 11.8574, 'clips_made': 1, 'rss_before_mb': 138.83, 'rss_peak_mb': 141.83, 'error': None}]}, {'name': 'two_jobs', 'num_jobs': 2, 'individual_job_durations_s': [26.6274, 14.8425], 'aggregate_wall_seconds': 29.1794, 'total_clips_completed': 2, 'aggregate_throughput_clips_per_sec': 0.068542, 'process_cpu_percent': 3.9, 'system_cpu_percent': None, 'peak_tree_mb': 144.32, 'min_ram_available_mb': 843.47, 'jobs': [{'name': 'job0', 'job_id': '20261216-215810-1e0fee5ae8', 'wall_seconds': 26.6274, 'clips_made': 1, 'rss_before_mb': 142.86, 'rss_peak_mb': 142.11, 'error': None}, {'name': 'job1', 'job_id': '20261216-215809-a04659c51a', 'wall_seconds': 14.8425, 'clips_made': 1, 'rss_before_mb': 142.95, 'rss_peak_mb': 144.23, 'error': None}]}]
+  - throughput_ratio_two_vs_one: 0.926
+  - throughput_formula: completed_clips / aggregate_wall_seconds
+- Notes:
+  - STUBBED PIPELINE: AI (ask_ai) and transcription (transcribe.transcribe) are replaced with deterministic stand-ins. No AI key, network, or real speech is used. Throughput figures reflect only the stubbed pipeline and MUST NOT be interpreted as real-world production throughput.
+  - Throughput = completed clips / aggregate wall time. Individual job duration increases under concurrency due to CPU contention on a 2-core machine, but aggregate throughput can still improve because multiple clips complete in the same wall-clock window.

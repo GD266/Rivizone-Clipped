@@ -1469,11 +1469,11 @@ def start_session(creator: dict, url=None) -> dict:
     # the configured limit.
     uid = ctx.uid()
     if not jobs.reserve_live_slot(uid):
-        raise ValueError("PeakCut is recording as many streams as it can right now. Try again in a little while.")
+        raise ValueError("RiviZone Clipped is recording as many streams as it can right now. Try again in a little while.")
     try:
         if load.busy():
             jobs.release_live_slot(uid)
-            raise ValueError("PeakCut is recording as many streams as it can right now. Try again in a little while.")
+            raise ValueError("RiviZone Clipped is recording as many streams as it can right now. Try again in a little while.")
         if tools.missing():
             jobs.release_live_slot(uid)
             raise ValueError(tools.HELP)

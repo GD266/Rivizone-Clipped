@@ -1,7 +1,7 @@
-"""The two programs PeakCut runs to work on video: ffmpeg and ffprobe.
+"""The two programs RiviZone Clipped runs to work on video: ffmpeg and ffprobe.
 
-They are not part of PeakCut and have to be on the computer. On Windows a missing one shows up as the bare
-"[WinError 2] The system cannot find the file specified", which tells nobody what to do. So PeakCut looks for them
+They are not part of RiviZone Clipped and have to be on the computer. On Windows a missing one shows up as the bare
+"[WinError 2] The system cannot find the file specified", which tells nobody what to do. So RiviZone Clipped looks for them
 itself (also in the places installers put them before Windows has told running programs), uses them from there,
 and when they really are missing says so in plain words, before any video is started."""
 import os
@@ -11,10 +11,10 @@ import time
 from pathlib import Path
 
 NEEDED = ("ffmpeg", "ffprobe")
-HELP = ("PeakCut needs ffmpeg to work on video, and it isn't installed on this computer yet. "
+HELP = ("RiviZone Clipped needs ffmpeg to work on video, and it isn't installed on this computer yet. "
         + ("Open a terminal and run:  winget install Gyan.FFmpeg" if sys.platform == "win32" else
            "Run:  brew install ffmpeg" if sys.platform == "darwin" else "Run:  sudo apt install ffmpeg")
-        + "  Then close PeakCut and start it again.")
+        + "  Then close RiviZone Clipped and start it again.")
 _seen = {"at": 0.0, "missing": list(NEEDED)}
 
 
