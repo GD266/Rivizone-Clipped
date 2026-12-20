@@ -36,7 +36,7 @@ class _Font:
 
     def __init__(self, name):
         import struct
-        path = Path(__file__).resolve().parent / "fonts" / FONT_FILES.get(name, FONT_FILES["Poppins ExtraBold"])
+        path = config.BUNDLE / "studio" / "fonts" / FONT_FILES.get(name, FONT_FILES["Poppins ExtraBold"])
         d = path.read_bytes()
         tables = {}
         for i in range(struct.unpack(">H", d[4:6])[0]):
@@ -157,7 +157,7 @@ def _split_lines(words, n, widest):
 CAPTION_LEAD = 0.0  # measured: word stamps are within 0.15 s of the voice, so no shift is needed
 def install_fonts():
     """Copy the bundled caption fonts next to the data, so captions look the same on every machine and server."""
-    src = Path(__file__).resolve().parent / "fonts"
+    src = config.BUNDLE / "studio" / "fonts"
     for f in src.glob("*.ttf"):
         if not (config.FONTS_DIR / f.name).exists():
             shutil.copyfile(f, config.FONTS_DIR / f.name)

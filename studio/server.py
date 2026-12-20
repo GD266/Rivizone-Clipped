@@ -39,7 +39,7 @@ def _quiet(fn):
 
 
 app = FastAPI(title="RiviZone Clipped", docs_url=None, redoc_url=None, openapi_url=None)
-WEB = config.ROOT / "web"
+WEB = config.BUNDLE / "web"
 OPEN = ("/api/auth/", "/pub/", "/api/public", "/auth/google/", "/auth/verify", "/brand/", "/assets/", "/webhooks/meta/", "/healthz", "/favicon.ico", "/robots.txt", "/sitemap.xml")
 PAGES = {"/": "landing.html", "/login": "auth.html", "/signup": "auth.html", "/reset": "reset.html",
          "/privacy": "legal.html", "/terms": "legal.html", "/acceptable-use": "legal.html",
@@ -1848,7 +1848,7 @@ def caption_font(name: str):
     """The caption fonts, so the template preview draws with the same letters as the clips."""
     if name not in templates.FONTS.values():
         raise HTTPException(404, "No such font")
-    return FileResponse(Path(render.__file__).resolve().parent / "fonts" / name, media_type="font/ttf",
+    return FileResponse(config.BUNDLE / "studio" / "fonts" / name, media_type="font/ttf",
                         headers={"Cache-Control": "public, max-age=604800"})
 
 
@@ -2613,7 +2613,7 @@ def main():
     if config.env("PEAKCUT_AUTO_RELOAD") == "1":
         # restart by itself whenever the server code changes (pages in web/ never need a restart)
         uvicorn.run("studio.server:app", host=config.HOST, port=config.PORT, log_level="warning", backlog=4096, reload=True,
-                    reload_dirs=[str(config.ROOT / "studio")], reload_includes=["*.py"],
+                    reload_dirs=[str(config.BUNDLE / "studio")], reload_includes=["*.py"],
                     proxy_headers=_trust_proxy(), forwarded_allow_ips=list(_PROXY_CIDRS), **tls)
         return
     uvicorn.run(app, host=config.HOST, port=config.PORT, log_level="warning", backlog=4096,

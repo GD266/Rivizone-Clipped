@@ -37,6 +37,8 @@ from pathlib import Path
 
 import numpy as np
 
+from . import config
+
 W, H = 320, 180            # the picture is looked at small: only the lines matter
 MAX_FRAMES = 24            # frames spread through the video
 MIN_SIZE = 0.12            # the smallest a webcam may be, as a part of the width or height
@@ -497,7 +499,8 @@ def detect(path: str | Path, ask=None) -> dict | None:
 
 FW, FH = 1280, 720      # frames for the face finder are looked at this size
 FRAME_EDGE = 0.8        # the frame's own edge as a side of the box: likely, but a real line close by is better
-YUNET = Path(__file__).resolve().parent / "models" / "face_detection_yunet_2023mar.onnx"   # OpenCV's face finder (MIT)
+
+YUNET = config.BUNDLE / "studio" / "models" / "face_detection_yunet_2023mar.onnx"   # OpenCV's face finder (MIT)
 
 
 def _cv2():

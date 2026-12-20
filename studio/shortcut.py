@@ -6,7 +6,7 @@ from pathlib import Path
 
 from . import config
 
-ICON = config.ROOT / "web" / "brand" / "peakcut.ico"
+ICON = config.BUNDLE / "web" / "brand" / "peakcut.ico"
 
 # Everything is handed to PowerShell through environment variables, so no folder name is ever read as a command.
 _WINDOWS = r"""
@@ -32,6 +32,8 @@ $made -join "`n"
 
 
 def _target() -> str:
+    if config.FROZEN:
+        return str(Path(sys.executable))
     p = Path(sys.executable)
     quiet = p.with_name("pythonw.exe")             # no black window when the icon is clicked
     return str(quiet if quiet.is_file() else p)
@@ -40,7 +42,7 @@ def _target() -> str:
 def _arguments(port: int) -> list:
     """What the icon runs. A data or models folder given only to this run (not written in .env or storage.json) is
     written into the icon, or it would open an empty RiviZone Clipped with none of the videos or keys."""
-    args = ["-m", "studio.launch", "--port", str(int(port))]
+    args = (["--port"] if config.FROZEN else ["-m", "studio.launch", "--port"]) + [str(int(port))]
     try:
         written = (config.ROOT / ".env").read_text(encoding="utf-8")
     except OSError:
@@ -57,7 +59,9 @@ def create(port: int, folder: str = "") -> list:
     parts = _arguments(port)
     args = subprocess.list2cmdline(parts)
     if os.name == "nt":
-        env = {**os.environ, "PC_FOLDERS": folder, "PC_TARGET": _target(), "PC_ARGS": args, "PC_ROOT": str(config.ROOT), "PC_ICON": str(ICON)}
+        icon = Path(sys.executable) if config.FROZEN else ICON        # the app carries its own icon
+        work = Path(sys.executable).parent if config.FROZEN else config.ROOT
+        env = {**os.environ, "PC_FOLDERS": folder, "PC_TARGET": _target(), "PC_ARGS": args, "PC_ROOT": str(work), "PC_ICON": str(icon)}
         r = subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command", _WINDOWS], env=env, capture_output=True,
                            text=True, timeout=60, creationflags=subprocess.CREATE_NO_WINDOW)
         if r.returncode != 0:
@@ -72,6 +76,6 @@ def create(port: int, folder: str = "") -> list:
         out = Path(folder or Path.home() / ".local/share/applications") / "rivizone-clipped.desktop"
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text("[Desktop Entry]\nType=Application\nName=RiviZone Clipped\n"
-                       f"Exec=sh -c {shlex.quote(run)}\nIcon={config.ROOT / 'web/brand/favicon.svg'}\nTerminal=false\n", encoding="utf-8")
+                       f"Exec=sh -c {shlex.quote(run)}\nIcon={config.BUNDLE / 'web/brand/favicon.svg'}\nTerminal=false\n", encoding="utf-8")
     out.chmod(0o755)
     return [str(out)]

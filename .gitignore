@@ -24,6 +24,10 @@ CLAUDE.local.md
 Thumbs.db
 .DS_Store
 
+# ---- built installers (published on the GitHub releases page, not in git)
+build/
+dist/
+
 # ---- Python
 __pycache__/
 *.py[cod]

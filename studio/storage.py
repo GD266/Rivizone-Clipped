@@ -97,6 +97,19 @@ _PICK = ("import tkinter as tk\nfrom tkinter import filedialog\nr = tk.Tk()\nr.w
 
 def pick_folder() -> str:
     """The computer's own "choose a folder" window. Returns the folder, or "" if it was closed or cannot be shown."""
+    if config.FROZEN:
+        # The built app is not Python, so it cannot start itself with -c: ask in this process instead.
+        try:
+            import tkinter as tk
+            from tkinter import filedialog
+            r = tk.Tk()
+            r.withdraw()
+            r.attributes("-topmost", True)
+            out = filedialog.askdirectory(title="Choose where RiviZone Clipped keeps its videos and clips") or ""
+            r.destroy()
+            return str(Path(out)) if out else ""
+        except Exception:  # noqa: BLE001 - no display or no tkinter: no window to show
+            return ""
     try:
         r = subprocess.run([sys.executable, "-c", _PICK], capture_output=True, text=True, timeout=600,
                            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))

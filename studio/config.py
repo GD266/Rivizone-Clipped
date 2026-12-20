@@ -3,9 +3,20 @@ on a laptop and on a server. Nothing here is specific to one machine."""
 import json
 import os
 import re
+import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+# When RiviZone Clipped is built as a Windows app, the code and its read-only files (web pages, fonts, emoji) are
+# unpacked into BUNDLE, while everything the owner writes (the data folder, storage.json, .env) lives in ROOT: a
+# short folder under LocalAppData that the app can always write to. Run from source, both are the project folder.
+FROZEN = bool(getattr(sys, "frozen", False))
+BUNDLE = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent.parent))
+if FROZEN:
+    _base = os.environ.get("LOCALAPPDATA") or os.environ.get("APPDATA") or str(Path.home())
+    ROOT = Path(_base) / "RiviZoneClipped"
+    ROOT.mkdir(parents=True, exist_ok=True)
+else:
+    ROOT = BUNDLE
 
 
 def _load_dotenv():
@@ -232,7 +243,7 @@ LISTEN = env("PEAKCUT_LISTEN", "1") == "1"
 # Emoji on clip headings are drawn from this folder of pictures (one PNG per emoji, named by its code points, like
 # 1f62d.png): Microsoft's Fluent Emoji 3D (MIT licence, studio/emoji/LICENSE), shipped with the code so every
 # machine draws the same ones. An emoji missing from it is drawn from the machine's emoji font.
-EMOJI_DIR = env("PEAKCUT_EMOJI_DIR", "") or str(ROOT / "studio" / "emoji")
+EMOJI_DIR = env("PEAKCUT_EMOJI_DIR", "") or str(BUNDLE / "studio" / "emoji")
 
 
 def ai_key() -> str:
