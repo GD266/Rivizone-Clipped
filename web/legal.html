@@ -50,12 +50,12 @@ article{animation:legalin .35s ease both}
 @keyframes legalin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){article{animation:none}}
 .brand{display:flex;align-items:center;gap:8px}
-.brand-mark{width:34px;height:34px;border-radius:8px;background:linear-gradient(135deg,#FF8B33,#F27A1F);display:grid;place-items:center;font-weight:800;color:#fff;font-size:16px;flex:none}
+.brand-mark{width:34px;height:34px;border-radius:8px;display:block;object-fit:contain;flex:none}
 .brand-text{font-weight:700;color:#211813;font-size:15px;white-space:nowrap;letter-spacing:-0.02em}
 </style>
 </head>
 <body data-page="{{PAGE}}">
-<header><div class="bar"><a href="/" aria-label="RiviZone Clipped home"><div class="brand"><div class="brand-mark">R</div><div class="brand-text">RiviZone Clipped</div></div></a>
+<header><div class="bar"><a href="/" aria-label="RiviZone Clipped home"><div class="brand"><img class="brand-mark" src="/brand/app-icon.png" alt=""><div class="brand-text">RiviZone Clipped</div></div></a>
   <nav aria-label="Legal pages"><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/acceptable-use">Acceptable use</a><a href="/data-deletion">Data deletion</a></nav></div></header>
 <main>
 
@@ -239,7 +239,7 @@ article{animation:legalin .35s ease both}
 </main>
 <footer class="site"><div class="fwrap">
   <div class="fgrid">
-    <div class="fbrand"><a href="/" aria-label="RiviZone Clipped home"><div class="brand"><div class="brand-mark">R</div><div class="brand-text">RiviZone Clipped</div></div></a>
+    <div class="fbrand"><a href="/" aria-label="RiviZone Clipped home"><div class="brand"><img class="brand-mark" src="/brand/app-icon.png" alt=""><div class="brand-text">RiviZone Clipped</div></div></a>
       <p>AI clipping for Twitch, Kick and YouTube streams. Captioned vertical clips while the stream is still live. Free and open source.</p>
       <a class="fcta" href="/signup">Sign up</a></div>
     <div><h4>Product</h4><ul><li><a href="/#how">How it works</a></li><li><a href="/#features">Features</a></li><li><a href="/#live">Live clipping</a></li><li><a href="/#open">Open source</a></li><li><a href="/#faq">FAQ</a></li></ul></div>

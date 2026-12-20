@@ -82,14 +82,14 @@ input::placeholder{color:var(--faint)}
 .g{width:20px;height:20px}
 .mobile-logo{display:none}
 .brand{display:flex;align-items:center;gap:8px}
-.brand-mark{width:34px;height:34px;border-radius:8px;background:linear-gradient(135deg,#FF8B33,#F27A1F);display:grid;place-items:center;font-weight:800;color:#fff;font-size:16px;flex:none}
+.brand-mark{width:34px;height:34px;border-radius:8px;display:block;object-fit:contain;flex:none}
 .brand-text{font-weight:700;color:#211813;font-size:15px;white-space:nowrap;letter-spacing:-0.02em}
 @media (max-width:860px){body{grid-template-columns:1fr;background:#fff}.side{display:none}.main{margin:0;border-radius:0;min-height:100vh;align-content:center}.mobile-logo{display:block;height:34px;margin-bottom:28px}}
 </style>
 </head>
 <body>
 <aside class="side">
-  <a href="/" aria-label="RiviZone Clipped home"><div class="brand"><div class="brand-mark">R</div><div class="brand-text">RiviZone Clipped</div></div></a>
+  <a href="/" aria-label="RiviZone Clipped home"><div class="brand"><img class="brand-mark" src="/brand/app-icon.png" alt=""><div class="brand-text">RiviZone Clipped</div></div></a>
   <div>
     <h1>Clips from every stream, <em>without watching all of it.</em></h1>
     <ul>

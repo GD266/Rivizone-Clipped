@@ -6,7 +6,7 @@ from pathlib import Path
 
 from . import config
 
-ICON = config.BUNDLE / "web" / "brand" / "peakcut.ico"
+ICON = config.BUNDLE / "web" / "brand" / "rivizone.ico"
 
 # Everything is handed to PowerShell through environment variables, so no folder name is ever read as a command.
 _WINDOWS = r"""

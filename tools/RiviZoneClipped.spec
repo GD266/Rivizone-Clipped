@@ -51,7 +51,7 @@ exe = EXE(
     upx=False,
     console=False,
     disable_windowed_traceback=False,
-    icon=str(root / "web" / "brand" / "peakcut.ico"),
+    icon=str(root / "web" / "brand" / "rivizone.ico"),
 )
 coll = COLLECT(
     exe,

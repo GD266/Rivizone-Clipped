@@ -2,7 +2,7 @@
 ; Build the app first with PyInstaller (see tools/RiviZoneClipped.spec), then compile this file.
 
 #define MyAppName "RiviZone Clipped"
-#define MyAppVersion "1.0.0"
+#define MyAppVersion "1.0.1"
 #define MyAppPublisher "GD266"
 #define MyAppURL "https://github.com/GD266/Rivizone-Clipped"
 #define MyAppExeName "RiviZoneClipped.exe"
@@ -22,7 +22,7 @@ DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
 OutputDir=..\dist
 OutputBaseFilename=RiviZoneClipped-Setup-{#MyAppVersion}
-SetupIconFile=..\web\brand\peakcut.ico
+SetupIconFile=..\web\brand\rivizone.ico
 UninstallDisplayIcon={app}\{#MyAppExeName}
 Compression=lzma2/max
 SolidCompression=yes
