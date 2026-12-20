@@ -2,7 +2,7 @@
 ; Build the app first with PyInstaller (see tools/RiviZoneClipped.spec), then compile this file.
 
 #define MyAppName "RiviZone Clipped"
-#define MyAppVersion "1.0.1"
+#define MyAppVersion "1.0.2"
 #define MyAppPublisher "GD266"
 #define MyAppURL "https://github.com/GD266/Rivizone-Clipped"
 #define MyAppExeName "RiviZoneClipped.exe"
